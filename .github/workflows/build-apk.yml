@@ -1,0 +1,58 @@
+name: Compilar APK
+
+# Compila el APK en cada cambio (push a cualquier rama, pull request o a mano).
+# - Siempre: sube el APK como "artefacto" de la ejecución.
+# - Solo en la rama principal: lo publica en la sección Releases ("Última versión"),
+#   que es la forma más fácil de descargarlo desde el celular.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Aceptar licencias del SDK de Android
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Tests y APK
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+
+      - name: Renombrar el APK
+        run: cp app/build/outputs/apk/release/app-release.apk MisGastos.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MisGastos-apk
+          path: MisGastos.apk
+          if-no-files-found: error
+
+      - name: Publicar en Releases ("Última versión")
+        if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes || true
+          gh release create latest MisGastos.apk \
+            --target "$GITHUB_SHA" \
+            --title "Última versión (compilación ${{ github.run_number }})" \
+            --notes "APK listo para instalar. Commit: ${GITHUB_SHA::7}. Pasos en el README."

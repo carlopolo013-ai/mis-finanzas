@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#1A0F1F</color>
+    <color name="panel">#25172D</color>
+    <color name="panel2">#31203B</color>
+    <color name="line">#3D2A49</color>
+    <color name="soft">#C9BCD3</color>
+    <color name="rose">#FF8FA3</color>
+    <color name="dusk">#8F7AA8</color>
+    <color name="mint">#9FE3C4</color>
+    <color name="on_rose">#2A0D18</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>

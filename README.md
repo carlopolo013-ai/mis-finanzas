@@ -1,0 +1,95 @@
+# Mis gastos · Meus gastos
+
+🇪🇸 [Castellano](#-castellano) · 🇧🇷 [Português](#-português)
+
+---
+
+## 🇪🇸 Castellano
+
+App Android nativa para llevar tus gastos personales, **en reales (R$)**, con un widget de pantalla de inicio que comparte los datos con la app. Todo se guarda en el celular: no hay servidor, ni cuenta, ni internet.
+
+### Qué hace
+
+- **Registrar movimientos** con monto, nombre y categoría.
+- **Salidas con `-`, entradas con `+`** delante de la cifra:
+
+  | Escribes | Resultado |
+  |---|---|
+  | `-45 supermercado` | salida de R$ 45, categoría *Supermercado* |
+  | `+100 sueldo` | entrada de R$ 100, categoría *Trabajo* |
+  | `-1.234,50 alquiler` | salida de R$ 1.234,50, categoría *Alquiler* |
+  | `18/12 -30 uber` | salida de R$ 30 con fecha 18/12 (sin fecha = hoy) |
+
+  El signo es obligatorio. La categoría se deduce del nombre; con **Formulario completo** la eliges a mano. Tocar un movimiento de la lista permite editarlo o borrarlo, y cada alta o baja se puede **deshacer**.
+- **Resumen del mes**: saldo, cuánto **entró** y cuánto **salió**, con navegación entre meses, y la lista de movimientos por día.
+- **Widget**: saldo del mes, entró/salió y los últimos movimientos (nombre y categoría), con el botón **+ Registrar** para anotar uno al instante sin abrir la app. Se puede estirar para ver más movimientos.
+
+### Descargar e instalar el APK (sin Android Studio)
+
+El APK lo compila GitHub Actions automáticamente en cada cambio.
+
+1. **En el celular**, abre la página de [**Releases**](../../releases/latest) de este repositorio y baja **`MisGastos.apk`** de la *Última versión*. Enlace directo: [`MisGastos.apk`](../../releases/latest/download/MisGastos.apk).
+   - Si el repositorio es privado, primero tienes que iniciar sesión en GitHub en el navegador del celular.
+   - Alternativa: pestaña **Actions** → la última ejecución verde → *Artifacts* → `MisGastos-apk` (baja un `.zip`; descomprímelo para sacar el APK).
+2. Abre el archivo descargado. Android te pedirá permitir **«Instalar apps desconocidas»** para tu navegador (o gestor de archivos): acéptalo solo para esta instalación.
+3. Si Google Play Protect avisa de una app no verificada, toca **Instalar de todos modos**. Es normal: la app no está en la Play Store.
+4. **Poner el widget**: mantén pulsado un espacio vacío de la pantalla de inicio → **Widgets** → **Mis gastos** → arrástralo a la pantalla.
+
+**Actualizar**: descarga e instala el APK nuevo encima; **no se pierden los datos** (todas las versiones se firman con la misma clave, incluida en `keystore/`).
+
+> ℹ️ Esa clave de firma es pública y sirve solo para poder actualizar sin desinstalar. No la uses para publicar en la Play Store.
+
+### Compilar tú mismo (opcional)
+
+Con JDK 17 y el SDK de Android: `./gradlew assembleRelease`. El APK queda en `app/build/outputs/apk/release/`. Tests de la lógica: `./gradlew testDebugUnitTest`.
+
+### Dónde se guardan los datos
+
+En un archivo (`movimientos.json`) en el almacenamiento privado de la app. La app y el widget leen y escriben ahí mismo, por eso siempre muestran lo mismo. Si desinstalas la app, **se borran los datos**.
+
+---
+
+## 🇧🇷 Português
+
+App Android nativo para controlar seus gastos pessoais, **em reais (R$)**, com um widget de tela inicial que compartilha os dados com o app. Tudo fica salvo no celular: sem servidor, sem conta e sem internet.
+
+### O que faz
+
+- **Registrar movimentos** com valor, nome e categoria.
+- **Saídas com `-`, entradas com `+`** na frente do valor:
+
+  | Você digita | Resultado |
+  |---|---|
+  | `-45 supermercado` | saída de R$ 45, categoria *Supermercado* |
+  | `+100 salário` | entrada de R$ 100, categoria *Trabalho* |
+  | `-1.234,50 aluguel` | saída de R$ 1.234,50, categoria *Aluguel* |
+  | `18/12 -30 uber` | saída de R$ 30 com data 18/12 (sem data = hoje) |
+
+  O sinal é obrigatório. A categoria é deduzida do nome; no **Formulário completo** você escolhe à mão. Tocar num movimento da lista permite editá-lo ou apagá-lo, e cada inclusão ou exclusão pode ser **desfeita**.
+- **Resumo do mês**: saldo, quanto **entrou** e quanto **saiu**, com navegação entre meses, e a lista de movimentos por dia.
+- **Widget**: saldo do mês, entrou/saiu e os últimos movimentos (nome e categoria), com o botão **+ Registrar** para anotar um na hora sem abrir o app. Dá para esticá-lo e ver mais movimentos.
+
+> Os textos do app estão em espanhol; as palavras que você digita (`supermercado`, `mercado`, `aluguel`, `salário`, `uber`…) são reconhecidas tanto em português quanto em espanhol.
+
+### Baixar e instalar o APK (sem Android Studio)
+
+O APK é compilado automaticamente pelo GitHub Actions a cada alteração.
+
+1. **No celular**, abra a página de [**Releases**](../../releases/latest) deste repositório e baixe o **`MisGastos.apk`** da *Última versão*. Link direto: [`MisGastos.apk`](../../releases/latest/download/MisGastos.apk).
+   - Se o repositório for privado, primeiro entre na sua conta do GitHub no navegador do celular.
+   - Alternativa: aba **Actions** → a última execução verde → *Artifacts* → `MisGastos-apk` (baixa um `.zip`; descompacte para pegar o APK).
+2. Abra o arquivo baixado. O Android vai pedir para permitir **«Instalar apps desconhecidos»** para o seu navegador (ou gerenciador de arquivos): aceite só para esta instalação.
+3. Se o Google Play Protect avisar sobre um app não verificado, toque em **Instalar mesmo assim**. É normal: o app não está na Play Store.
+4. **Colocar o widget**: segure o dedo num espaço vazio da tela inicial → **Widgets** → **Mis gastos** → arraste para a tela.
+
+**Atualizar**: baixe e instale o APK novo por cima; **os dados não se perdem** (todas as versões são assinadas com a mesma chave, incluída em `keystore/`).
+
+> ℹ️ Essa chave de assinatura é pública e serve só para poder atualizar sem desinstalar. Não a use para publicar na Play Store.
+
+### Compilar você mesmo (opcional)
+
+Com JDK 17 e o SDK do Android: `./gradlew assembleRelease`. O APK fica em `app/build/outputs/apk/release/`. Testes da lógica: `./gradlew testDebugUnitTest`.
+
+### Onde os dados ficam salvos
+
+Num arquivo (`movimientos.json`) no armazenamento privado do app. O app e o widget leem e gravam ali mesmo, por isso sempre mostram o mesmo. Se você desinstalar o app, **os dados são apagados**.
