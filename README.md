@@ -1,4 +1,4 @@
-# Mis gastos · Meus gastos
+# Mis finanzas · Minhas finanças
 
 🇪🇸 [Castellano](#-castellano) · 🇧🇷 [Português](#-português)
 
@@ -28,12 +28,12 @@ App Android nativa para llevar tus gastos personales, **en reales (R$)**, con un
 
 El APK lo compila GitHub Actions automáticamente en cada cambio.
 
-1. **En el celular**, abre la página de [**Releases**](../../releases/latest) de este repositorio y baja **`MisGastos.apk`** de la *Última versión*. Enlace directo: [`MisGastos.apk`](../../releases/latest/download/MisGastos.apk).
+1. **En el celular**, abre la página de [**Releases**](../../releases/latest) de este repositorio y baja **`MisFinanzas.apk`** de la *Última versión*. Enlace directo: [`MisFinanzas.apk`](../../releases/latest/download/MisFinanzas.apk).
    - Si el repositorio es privado, primero tienes que iniciar sesión en GitHub en el navegador del celular.
-   - Alternativa: pestaña **Actions** → la última ejecución verde → *Artifacts* → `MisGastos-apk` (baja un `.zip`; descomprímelo para sacar el APK).
+   - Alternativa: pestaña **Actions** → la última ejecución verde → *Artifacts* → `MisFinanzas-apk` (baja un `.zip`; descomprímelo para sacar el APK).
 2. Abre el archivo descargado. Android te pedirá permitir **«Instalar apps desconocidas»** para tu navegador (o gestor de archivos): acéptalo solo para esta instalación.
 3. Si Google Play Protect avisa de una app no verificada, toca **Instalar de todos modos**. Es normal: la app no está en la Play Store.
-4. **Poner el widget**: mantén pulsado un espacio vacío de la pantalla de inicio → **Widgets** → **Mis gastos** → arrástralo a la pantalla.
+4. **Poner el widget**: mantén pulsado un espacio vacío de la pantalla de inicio → **Widgets** → **Mis finanzas** → arrástralo a la pantalla.
 
 **Actualizar**: descarga e instala el APK nuevo encima; **no se pierden los datos** (todas las versiones se firman con la misma clave, incluida en `keystore/`).
 
@@ -75,12 +75,12 @@ App Android nativo para controlar seus gastos pessoais, **em reais (R$)**, com u
 
 O APK é compilado automaticamente pelo GitHub Actions a cada alteração.
 
-1. **No celular**, abra a página de [**Releases**](../../releases/latest) deste repositório e baixe o **`MisGastos.apk`** da *Última versão*. Link direto: [`MisGastos.apk`](../../releases/latest/download/MisGastos.apk).
+1. **No celular**, abra a página de [**Releases**](../../releases/latest) deste repositório e baixe o **`MisFinanzas.apk`** da *Última versão*. Link direto: [`MisFinanzas.apk`](../../releases/latest/download/MisFinanzas.apk).
    - Se o repositório for privado, primeiro entre na sua conta do GitHub no navegador do celular.
-   - Alternativa: aba **Actions** → a última execução verde → *Artifacts* → `MisGastos-apk` (baixa um `.zip`; descompacte para pegar o APK).
+   - Alternativa: aba **Actions** → a última execução verde → *Artifacts* → `MisFinanzas-apk` (baixa um `.zip`; descompacte para pegar o APK).
 2. Abra o arquivo baixado. O Android vai pedir para permitir **«Instalar apps desconhecidos»** para o seu navegador (ou gerenciador de arquivos): aceite só para esta instalação.
 3. Se o Google Play Protect avisar sobre um app não verificado, toque em **Instalar mesmo assim**. É normal: o app não está na Play Store.
-4. **Colocar o widget**: segure o dedo num espaço vazio da tela inicial → **Widgets** → **Mis gastos** → arraste para a tela.
+4. **Colocar o widget**: segure o dedo num espaço vazio da tela inicial → **Widgets** → **Mis finanzas** → arraste para a tela.
 
 **Atualizar**: baixe e instale o APK novo por cima; **os dados não se perdem** (todas as versões são assinadas com a mesma chave, incluída em `keystore/`).
 

@@ -38,12 +38,12 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
 
       - name: Renombrar el APK
-        run: cp app/build/outputs/apk/release/app-release.apk MisGastos.apk
+        run: cp app/build/outputs/apk/release/app-release.apk MisFinanzas.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MisGastos-apk
-          path: MisGastos.apk
+          name: MisFinanzas-apk
+          path: MisFinanzas.apk
           if-no-files-found: error
 
       - name: Publicar en Releases ("Última versión")
@@ -52,7 +52,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --cleanup-tag --yes || true
-          gh release create latest MisGastos.apk \
+          gh release create latest MisFinanzas.apk \
             --target "$GITHUB_SHA" \
             --title "Última versión (compilación ${{ github.run_number }})" \
             --notes "APK listo para instalar. Commit: ${GITHUB_SHA::7}. Pasos en el README."

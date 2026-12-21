@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mis gastos</string>
+    <string name="app_name">Mis finanzas</string>
     <string name="widget_description">Saldo del mes, últimos movimientos y registro rápido.</string>
 
     <!-- Widget -->
-    <string name="widget_title">Mis gastos · %1$s</string>
+    <string name="widget_title">Mis finanzas · %1$s</string>
     <string name="widget_add">+ Registrar</string>
     <string name="widget_in">Entró %1$s</string>
     <string name="widget_out">Salió %1$s</string>

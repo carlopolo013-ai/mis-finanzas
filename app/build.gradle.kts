@@ -13,7 +13,7 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.misgastos.app"
+        applicationId = "com.misfinanzas.app"
         minSdk = 26
         targetSdk = 34
         versionCode = buildNumber
