@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -80,8 +82,50 @@ fun MoneyText(
     color: Color = Palette.Ink,
     size: TextUnit = 15.sp,
     weight: FontWeight = FontWeight.SemiBold,
+    textAlign: TextAlign? = null,
 ) {
-    Text(text, color = color, fontSize = size, fontWeight = weight, fontFamily = Grotesk, maxLines = 1, modifier = modifier)
+    AutoFitText(text, modifier, color, size, weight, textAlign)
+}
+
+/**
+ * Una sola línea que se achica hasta caber en el ancho disponible, en vez de partirse o cortarse
+ * (montos grandes o letra grande en el teléfono). El interlineado sigue al tamaño: con el
+ * interlineado fijo del tema (24 sp) los números de 40 sp o más se cortaban arriba y abajo.
+ */
+@Composable
+fun AutoFitText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Palette.Ink,
+    size: TextUnit = 15.sp,
+    weight: FontWeight = FontWeight.SemiBold,
+    textAlign: TextAlign? = null,
+    minScale: Float = 0.35f,
+) {
+    var scale by remember(text, size) { mutableFloatStateOf(1f) }
+    var ready by remember(text, size) { mutableStateOf(false) }
+    val fs = size * scale
+    Text(
+        text,
+        color = color,
+        fontSize = fs,
+        lineHeight = fs * 1.2f,
+        fontWeight = weight,
+        fontFamily = Grotesk,
+        maxLines = 1,
+        softWrap = false,
+        textAlign = textAlign,
+        modifier = modifier.drawWithContent { if (ready) drawContent() },
+        onTextLayout = { r ->
+            val need = r.multiParagraph.width
+            val have = r.size.width.toFloat()
+            if (r.didOverflowWidth && need > 0f && scale > minScale) {
+                scale = (scale * have / need * 0.97f).coerceAtLeast(minScale)
+            } else {
+                ready = true
+            }
+        },
+    )
 }
 
 @Composable

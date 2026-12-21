@@ -175,14 +175,12 @@ fun AddSheetContent(
                     ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
+                AutoFitText(
                     (if (type == MovType.OUT) "− " else "+ ") + "R$ " + AmountInput.display(amount),
-                    fontFamily = Grotesk,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = if (amount.length > 8) 36.sp else 46.sp,
+                    size = 46.sp,
                     color = if (amount.isEmpty()) Palette.Soft else typeColor,
-                    maxLines = 1,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 val hintText = hint?.let { stringResource(it) } ?: when {
                     category == Category.PAGO_TARJETA -> stringResource(R.string.hint_card_payment)
