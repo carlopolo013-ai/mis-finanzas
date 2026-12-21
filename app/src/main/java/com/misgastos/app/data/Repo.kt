@@ -11,6 +11,7 @@ import com.misgastos.app.core.Movement
 import com.misgastos.app.core.ProjParams
 import com.misgastos.app.core.Recurrence
 import com.misgastos.app.core.Recurring
+import com.misgastos.app.core.ThemeMode
 import com.misgastos.app.widget.MisGastosWidget
 import java.io.File
 import java.nio.file.Files
@@ -302,7 +303,7 @@ object Repo {
             .put("until", p.benefitUntil?.let(Fechas::monthInput) ?: "")
             .put("spend", p.spend)
             .put("start", p.start)
-        return JSONObject().put("medio", c.medio.key).put("budgets", budgets).put("proj", proj).put("lastBackup", c.lastBackup)
+        return JSONObject().put("medio", c.medio.key).put("budgets", budgets).put("proj", proj).put("lastBackup", c.lastBackup).put("theme", c.theme.key)
     }
 
     private fun configFromJson(o: JSONObject): Config {
@@ -324,6 +325,7 @@ object Repo {
             budgets = budgets,
             proj = proj,
             lastBackup = o.optLong("lastBackup", 0L),
+            theme = ThemeMode.fromKey(o.optString("theme")),
         )
     }
 }

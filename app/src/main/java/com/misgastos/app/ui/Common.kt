@@ -202,7 +202,7 @@ fun MovementRow(m: Movement, onClick: () -> Unit) {
             }
             Text(
                 m.signedAmount,
-                color = if (m.type == MovType.IN) Palette.Mint else Color.White,
+                color = if (m.type == MovType.IN) Palette.Income else Palette.Ink,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 modifier = Modifier.padding(start = 12.dp),

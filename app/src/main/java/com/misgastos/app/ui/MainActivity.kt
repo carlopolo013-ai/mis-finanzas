@@ -17,6 +17,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,9 +25,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.misgastos.app.R
 import com.misgastos.app.core.Movement
 import com.misgastos.app.core.Recurring
@@ -41,6 +45,17 @@ class MainActivity : ComponentActivity() {
         Repo.init(this)
         setContent {
             AppTheme {
+                // Barra de estado y de navegación del sistema con los colores del tema.
+                val colors = LocalAppColors.current
+                val view = LocalView.current
+                SideEffect {
+                    window.statusBarColor = colors.bg.toArgb()
+                    window.navigationBarColor = colors.panel.toArgb()
+                    WindowCompat.getInsetsController(window, view).apply {
+                        isAppearanceLightStatusBars = !colors.dark
+                        isAppearanceLightNavigationBars = !colors.dark
+                    }
+                }
                 MainScreen()
             }
         }
@@ -98,7 +113,7 @@ fun MainScreen() {
                         icon = { Text(t.glyph, fontSize = 20.sp) },
                         label = { Text(stringResource(t.label), fontSize = 11.sp, maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedTextColor = Palette.Rose,
+                            selectedTextColor = Palette.Accent,
                             unselectedTextColor = Palette.Soft,
                             indicatorColor = Palette.Panel2,
                         ),

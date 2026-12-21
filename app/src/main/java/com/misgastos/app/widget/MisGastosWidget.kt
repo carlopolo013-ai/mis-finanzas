@@ -9,12 +9,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
-import androidx.core.content.ContextCompat
+import android.content.res.Configuration
 import com.misgastos.app.R
 import com.misgastos.app.core.Fechas
 import com.misgastos.app.core.MovType
 import com.misgastos.app.core.Money
 import com.misgastos.app.core.Movement
+import com.misgastos.app.core.ThemeMode
 import com.misgastos.app.core.Totals
 import com.misgastos.app.data.Repo
 import com.misgastos.app.ui.MainActivity
@@ -59,11 +60,19 @@ class MisGastosWidget : AppWidgetProvider() {
             val expense = Totals.expense(thisMonth)
             val balance = income - expense
 
-            val white = ContextCompat.getColor(context, R.color.white)
-            val rose = ContextCompat.getColor(context, R.color.rose)
-            val mint = ContextCompat.getColor(context, R.color.mint)
+            val c = colorsFor(context)
+            val white = c.ink
+            val rose = c.alert
+            val mint = c.income
 
             val views = RemoteViews(context.packageName, R.layout.widget)
+            views.setInt(R.id.w_root, "setBackgroundResource", c.background)
+            views.setInt(R.id.w_add, "setBackgroundResource", c.pill)
+            views.setTextColor(R.id.w_add, c.onAccent)
+            views.setTextColor(R.id.w_title, c.soft)
+            views.setTextColor(R.id.w_in, c.income)
+            views.setTextColor(R.id.w_out, c.ink)
+            views.setTextColor(R.id.w_empty, c.soft)
             views.setTextViewText(
                 R.id.w_title,
                 context.getString(R.string.widget_title, Fechas.mesCapitalizado(today.monthValue)),
@@ -95,6 +104,8 @@ class MisGastosWidget : AppWidgetProvider() {
                 row.setTextViewText(R.id.r_cat, "${m.category.label} · ${Fechas.diaMes(m.date)}")
                 row.setTextViewText(R.id.r_amount, m.signedAmount)
                 row.setTextColor(R.id.r_amount, if (m.type == MovType.IN) mint else white)
+                row.setTextColor(R.id.r_name, c.ink)
+                row.setTextColor(R.id.r_cat, c.soft)
                 views.addView(R.id.w_rows, row)
             }
             views.setViewVisibility(R.id.w_empty, if (latest.isEmpty()) View.VISIBLE else View.GONE)
@@ -114,6 +125,32 @@ class MisGastosWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.w_root, open)
             views.setOnClickPendingIntent(R.id.w_add, add)
             return views
+        }
+
+        /** Colores Océano del widget, según el tema elegido en la app. */
+        private class WidgetColors(
+            val background: Int, val pill: Int,
+            val ink: Int, val soft: Int, val income: Int, val alert: Int, val onAccent: Int,
+        )
+
+        private fun colorsFor(context: Context): WidgetColors {
+            val dark = when (Repo.config.value.theme) {
+                ThemeMode.DARK -> true
+                ThemeMode.LIGHT -> false
+                ThemeMode.SYSTEM -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+            }
+            return if (dark) {
+                WidgetColors(
+                    R.drawable.widget_bg, R.drawable.widget_pill,
+                    0xFFF2F6FC.toInt(), 0xFF9FB0C8.toInt(), 0xFF7EE0A1.toInt(), 0xFFFF8A7A.toInt(), 0xFF062421.toInt(),
+                )
+            } else {
+                WidgetColors(
+                    R.drawable.widget_bg_light, R.drawable.widget_pill_light,
+                    0xFF0D1624.toInt(), 0xFF5B6B82.toInt(), 0xFF15803D.toInt(), 0xFFDC2626.toInt(), 0xFFFFFFFF.toInt(),
+                )
+            }
         }
     }
 }

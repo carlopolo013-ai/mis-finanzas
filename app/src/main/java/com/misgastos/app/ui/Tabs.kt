@@ -32,6 +32,7 @@ import com.misgastos.app.core.Medio
 import com.misgastos.app.core.MovType
 import com.misgastos.app.core.Money
 import com.misgastos.app.core.Movement
+import com.misgastos.app.core.ThemeMode
 import com.misgastos.app.core.Totals
 import com.misgastos.app.core.isExpense
 import com.misgastos.app.data.Repo
@@ -39,7 +40,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.UUID
 
-private val Warn = Color(0xFFD6A0C9)
 
 private fun List<Movement>.ofMonth(month: YearMonth) = filter { YearMonth.from(it.date) == month }
 
@@ -95,20 +95,20 @@ fun ResumenTab(
                     fontSize = 44.sp,
                     fontWeight = FontWeight.Light,
                     maxLines = 1,
-                    color = if (balance < 0) Palette.Rose else Color.White,
+                    color = if (balance < 0) Palette.Alert else Palette.Ink,
                     modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatCard(
                         stringResource(R.string.entered),
                         (if (income > 0) "+ " else "") + Money.format(income),
-                        Palette.Mint,
+                        Palette.Income,
                         Modifier.weight(1f),
                     )
                     StatCard(
                         stringResource(R.string.spent),
                         (if (expense > 0) "− " else "") + Money.format(expense),
-                        Color.White,
+                        Palette.Ink,
                         Modifier.weight(1f),
                     )
                 }
@@ -120,7 +120,7 @@ fun ResumenTab(
                                 Money.format(cardPending),
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = if (cardPending > 0) Palette.Rose else Color.White,
+                                color = if (cardPending > 0) Palette.Alert else Palette.Ink,
                             )
                         }
                         SoftText(stringResource(R.string.card_pending_note), Modifier.padding(top = 4.dp))
@@ -148,9 +148,9 @@ fun ResumenTab(
                     val spent = byCat[cat] ?: 0L
                     val budget = config.budgets[cat.key] ?: 0L
                     val color = when {
-                        budget > 0 && spent > budget -> Palette.Rose
-                        budget > 0 && spent * 10 >= budget * 8 -> Warn
-                        else -> Palette.Dusk
+                        budget > 0 && spent > budget -> Palette.Alert
+                        budget > 0 && spent * 10 >= budget * 8 -> Palette.Warn
+                        else -> Palette.Bar
                     }
                     Column(Modifier.padding(top = if (i == 0) 0.dp else 14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -180,7 +180,7 @@ fun ResumenTab(
                                 spent > budget -> SoftText(
                                     stringResource(R.string.over_budget, Money.format(spent - budget)),
                                     Modifier.padding(top = 4.dp),
-                                    color = Palette.Rose,
+                                    color = Palette.Alert,
                                 )
                                 else -> SoftText(
                                     stringResource(R.string.left_budget, Money.format(budget - spent), Money.format(budget)),
@@ -207,7 +207,7 @@ fun ResumenTab(
                             Text(Money.format(v), fontWeight = FontWeight.Medium)
                         }
                         Spacer(Modifier.height(6.dp))
-                        ProgressBar(v.toFloat() / maxM, Palette.Dusk)
+                        ProgressBar(v.toFloat() / maxM, Palette.Bar)
                     }
                 }
             }
@@ -261,7 +261,7 @@ fun MovimientosTab(
                 }
                 Text(
                     r.signedAmount,
-                    color = if (r.type == MovType.IN) Palette.Mint else Color.White,
+                    color = if (r.type == MovType.IN) Palette.Income else Palette.Ink,
                     maxLines = 1,
                 )
                 TextButton(onClick = {
@@ -297,13 +297,13 @@ fun DeudasTab(announce: Announce) {
                 StatCard(
                     stringResource(R.string.debt_total),
                     Money.format(debts.sumOf { it.balance }),
-                    Color.White,
+                    Palette.Ink,
                     Modifier.weight(1f),
                 )
                 StatCard(
                     stringResource(R.string.debt_monthly),
                     Money.format(debts.sumOf { it.installment }),
-                    Color.White,
+                    Palette.Ink,
                     Modifier.weight(1f),
                 )
             }
@@ -400,7 +400,7 @@ private fun DebtCard(debt: Debt, today: LocalDate, onEdit: () -> Unit, onPay: ()
             SoftText(
                 parts.joinToString(" · "),
                 Modifier.padding(top = 4.dp),
-                color = if (days != null && days <= 5) Palette.Rose else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (days != null && days <= 5) Palette.Alert else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
@@ -464,7 +464,7 @@ fun ProyeccionTab() {
                         Box(Modifier.weight(1f)) {
                             ProgressBar(
                                 kotlin.math.abs(r.result).toFloat() / maxAbs,
-                                if (r.result >= 0) Palette.Mint else Palette.Rose,
+                                if (r.result >= 0) Palette.Income else Palette.Alert,
                                 height = 14.dp,
                             )
                         }
@@ -587,6 +587,15 @@ fun DatosTab(announce: Announce) {
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Medium,
             )
+            SectionTitle(stringResource(R.string.appearance_title))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ThemeMode.entries.forEach { mode ->
+                    ChoiceChip(mode.label, selected = config.theme == mode) {
+                        Repo.updateConfig(context) { it.copy(theme = mode) }
+                    }
+                }
+            }
+            SoftText(stringResource(R.string.appearance_note), Modifier.padding(top = 6.dp))
             SectionTitle(stringResource(R.string.store_title))
             SoftText(stringResource(R.string.store_text))
         }

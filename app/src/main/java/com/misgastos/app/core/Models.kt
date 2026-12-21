@@ -104,7 +104,19 @@ data class Config(
     val proj: ProjParams = ProjParams(),
     /** Momento de la última copia de seguridad (epoch ms), 0 = nunca. */
     val lastBackup: Long = 0,
+    val theme: ThemeMode = ThemeMode.DARK,
 )
+
+/** Apariencia: oscuro, claro o según el ajuste del teléfono. */
+enum class ThemeMode(val key: String, val label: String) {
+    DARK("dark", "Oscuro"),
+    LIGHT("light", "Claro"),
+    SYSTEM("system", "Automático");
+
+    companion object {
+        fun fromKey(key: String?): ThemeMode = entries.firstOrNull { it.key == key } ?: DARK
+    }
+}
 
 /**
  * Movimiento que se repite cada mes el día [day] (si el mes es más corto, el último día).

@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#1A0F1F</color>
-    <color name="panel">#25172D</color>
-    <color name="panel2">#31203B</color>
-    <color name="line">#3D2A49</color>
-    <color name="soft">#C9BCD3</color>
-    <color name="rose">#FF8FA3</color>
-    <color name="dusk">#8F7AA8</color>
-    <color name="mint">#9FE3C4</color>
-    <color name="on_rose">#2A0D18</color>
-    <color name="white">#FFFFFF</color>
+    <color name="bg">#0D1624</color>
+    <color name="panel">#15223A</color>
+    <color name="panel2">#1E2E4A</color>
+    <color name="line">#26385A</color>
+    <color name="soft">#9FB0C8</color>
+    <color name="rose">#4FD1C5</color>
+    <color name="dusk">#4A6FA5</color>
+    <color name="mint">#7EE0A1</color>
+    <color name="on_rose">#062421</color>
+    <color name="white">#F2F6FC</color>
     <color name="transparent">#00000000</color>
+    <color name="bg_light">#F7F9FC</color>
+    <color name="accent_light">#0F8F84</color>
 </resources>

@@ -39,7 +39,7 @@
     <string name="amount_label">Monto (R$)</string>
     <string name="date_label">Fecha</string>
     <string name="category_label">Categoría</string>
-    <string name="name_label">Nombre</string>
+    <string name="name_label">Motivo</string>
     <string name="err_amount">Escribe un monto válido</string>
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>
@@ -141,4 +141,15 @@
     <string name="backup_go">Hacer copia</string>
     <string name="restore_title">¿Restaurar esta copia?</string>
     <string name="restore_text">Tus datos actuales (%1$d movimientos, %2$d deudas) se reemplazarán por los de la copia (%3$d movimientos, %4$d deudas, %5$d mensuales). Puedes deshacerlo justo después.</string>
+
+    <!-- Registro rápido -->
+    <string name="motivo_label">Motivo</string>
+    <string name="motivo_hint_out">Ej.: almuerzo</string>
+    <string name="motivo_hint_in">Ej.: sueldo</string>
+    <string name="medio_out">Pagado con</string>
+    <string name="medio_in">Entra en</string>
+
+    <!-- Apariencia -->
+    <string name="appearance_title">Apariencia</string>
+    <string name="appearance_note">Automático sigue el modo claro u oscuro del teléfono. El widget también cambia.</string>
 </resources>
