@@ -4,11 +4,11 @@
     <string name="widget_description">Saldo del mes, últimos movimientos y registro rápido.</string>
 
     <!-- Widget -->
-    <string name="widget_title">Mis finanzas · %1$s</string>
-    <string name="widget_add">+ Registrar</string>
+    <string name="widget_title">Te queda en %1$s</string>
+    <string name="widget_add">+</string>
     <string name="widget_in">Entró %1$s</string>
     <string name="widget_out">Salió %1$s</string>
-    <string name="widget_empty">Todavía no hay movimientos. Toca «Registrar».</string>
+    <string name="widget_empty">Todavía no hay movimientos. Toca + para registrar.</string>
 
     <!-- Pantalla principal -->
     <string name="balance_of">Saldo de %1$s</string>
@@ -21,7 +21,7 @@
     <string name="quick_title">Registrar movimiento</string>
     <string name="add">Agregar</string>
     <string name="full_form">Formulario completo</string>
-    <string name="no_movs">Todavía no hay movimientos en este mes. Anota el primero arriba.</string>
+    <string name="no_movs">Todavía no hay movimientos en este mes. Toca el botón + para registrar el primero.</string>
     <string name="err_no_amount">No encontré el monto. Escribe el número con su signo, por ejemplo: -45 supermercado</string>
     <string name="err_need_sign">Escribe - delante para una salida (-45 supermercado) o + para una entrada (+100 sueldo)</string>
     <string name="preview_out">Salida · %1$s · %2$s</string>
@@ -53,13 +53,13 @@
     <string name="tab_data">Datos</string>
 
     <!-- Resumen: categorías, presupuestos y medios -->
-    <string name="by_category">Gasto por categoría</string>
-    <string name="edit_budgets">Editar presupuestos</string>
+    <string name="by_category">Por categoría</string>
+    <string name="edit_budgets">Presupuestos</string>
     <string name="done_budgets">Listo</string>
     <string name="budget">Presupuesto</string>
-    <string name="no_budget">sin presupuesto</string>
-    <string name="over_budget">%1$s sobre el presupuesto</string>
-    <string name="left_budget">%1$s disponible de %2$s</string>
+    <string name="no_budget">Sin presupuesto</string>
+    <string name="over_budget">Te pasaste por %1$s</string>
+    <string name="left_budget">Quedan %1$s</string>
     <string name="no_out">Sin gastos este mes.</string>
     <string name="by_medio">Por medio de pago</string>
     <string name="medio_label">Medio</string>
@@ -104,7 +104,7 @@
 
     <!-- Datos -->
     <string name="store_title">Dónde se guarda</string>
-    <string name="store_text">Solo en este celular, dentro de la app: sin servidor ni cuenta. La app y el widget usan los mismos datos. Si desinstalas la app se borran: guarda una copia de seguridad (abajo) en Google Drive o en tu correo.</string>
+    <string name="store_text">En este celular, dentro de la app, sin cuenta. La app y el widget usan los mismos datos. Si activas la copia automática en Google Drive, también queda una copia allí. Si desinstalas la app sin copia, se pierden.</string>
     <string name="export_title">Exportar para la planilla</string>
     <string name="movs_count">%1$d movimientos en total.</string>
     <string name="save_csv">Guardar CSV</string>
@@ -122,7 +122,7 @@
     <string name="repeat_monthly">Repetir cada mes (día %1$d)</string>
     <string name="from_recurring">🔁 Anotado automáticamente por un movimiento mensual.</string>
     <string name="recurring_title">Movimientos mensuales</string>
-    <string name="recurring_note">Se anotan solos el día que toca (alquiler, suscripciones, sueldo…). Para crear uno, marca «Repetir cada mes» en el formulario completo.</string>
+    <string name="recurring_note">Se anotan solos el día que toca (alquiler, suscripciones, sueldo…). Para crear uno, toca + y luego «Más opciones» y marca «Repetir cada mes».</string>
     <string name="recurring_meta">día %1$d · %2$s · %3$s</string>
     <string name="recurring_removed">Ya no se repite. Lo anotado se mantiene.</string>
     <string name="remove">Quitar</string>
@@ -152,4 +152,80 @@
     <!-- Apariencia -->
     <string name="appearance_title">Apariencia</string>
     <string name="appearance_note">Automático sigue el modo claro u oscuro del teléfono. El widget también cambia.</string>
+
+    <!-- Rediseño -->
+    <string name="tab_home">Inicio</string>
+    <string name="tab_plan">Planificar</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="add_movement">Registrar movimiento</string>
+    <string name="today">Hoy</string>
+    <string name="yesterday">Ayer</string>
+    <string name="not_expense">no es gasto</string>
+    <string name="to_light">Cambiar a tema claro</string>
+    <string name="to_dark">Cambiar a tema oscuro</string>
+    <string name="left_this_month">Te queda en %1$s</string>
+    <string name="spent_pct">Gastaste el %1$d%% de lo que entró</string>
+    <string name="no_income_yet">Aún no registras entradas</string>
+    <string name="same_as">igual que %1$s</string>
+    <string name="more_than">%1$d%% más que %2$s</string>
+    <string name="less_than">%1$d%% menos que %2$s</string>
+    <string name="card_pending_short">Compras a crédito que aún no pagaste</string>
+    <string name="card_clear">Al día: no debes nada a la tarjeta</string>
+    <string name="over_one">1 excedido</string>
+    <string name="over_many">%1$d excedidos</string>
+    <string name="x_of_y">%1$s de %2$s</string>
+    <string name="near_budget">Cerca del límite · quedan %1$s</string>
+    <string name="recent">Últimos movimientos</string>
+    <string name="see_all">Ver todos</string>
+    <string name="empty_title">Sin movimientos en %1$s</string>
+    <string name="empty_text">Toca el botón + para registrar el primero. Tarda menos de 5 segundos.</string>
+    <string name="search_hint">Buscar por motivo o categoría</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_out">Salidas</string>
+    <string name="filter_in">Entradas</string>
+    <string name="no_match">No hay movimientos que coincidan. Prueba con otro filtro o mes.</string>
+    <string name="debt_done">¡Pagada!</string>
+    <string name="debt_left_one">Te queda 1 cuota</string>
+    <string name="debt_left">Te quedan %1$d cuotas</string>
+    <string name="due_on">Vence el %1$d</string>
+    <string name="balance_label">Saldo</string>
+    <string name="debt_monthly_one">Cuota mensual</string>
+    <string name="proj_red_here">Aquí quedas en rojo</string>
+    <string name="proj_benefit_ends">Termina el seguro</string>
+    <string name="proj_save">Ahorras %1$s</string>
+    <string name="proj_lose">Pierdes %1$s</string>
+    <string name="drive_group">Copia automática</string>
+    <string name="drive_title">Google Drive</string>
+    <string name="drive_off_state">Apagada</string>
+    <string name="drive_pending">Activa · haciendo la primera copia…</string>
+    <string name="drive_last">Activa · última copia: %1$s</string>
+    <string name="drive_error">No se pudo copiar. Se reintentará al abrir la app.</string>
+    <string name="drive_off_text">Guarda sola, después de cada cambio, una copia completa en un archivo (%1$s). Al activarla, elige Google Drive en el selector y la carpeta que quieras. Así Claude puede leerlo para tus análisis semanales.</string>
+    <string name="drive_on_text">Se actualiza sola unos segundos después de cada cambio, en el archivo %1$s. Si cambias de celular, restaura ese archivo desde «Restaurar».</string>
+    <string name="drive_enable">Activar copia en Drive</string>
+    <string name="drive_now">Copiar ahora</string>
+    <string name="drive_disable">Desactivar</string>
+    <string name="drive_on">Copia automática activada</string>
+    <string name="drive_off_title">¿Desactivar la copia automática?</string>
+    <string name="drive_off_confirm">El archivo que ya está en Drive no se borra, pero deja de actualizarse. Bórralo desde Drive si no lo quieres allí.</string>
+    <string name="drive_off_done">Copia automática desactivada</string>
+    <string name="backup_file">Archivo de copia</string>
+    <string name="backup_restore_short">Restaurar</string>
+    <string name="more_group">Más</string>
+    <string name="medio_default">Medio de pago habitual</string>
+    <string name="paste">Pegar monto</string>
+    <string name="paste_empty">No hay nada copiado</string>
+    <string name="paste_no_number">Lo copiado no tiene un monto</string>
+    <string name="paste_ok">Pegado. Revisa antes de guardar</string>
+    <string name="need_amount">Primero escribe un monto</string>
+    <string name="hint_out">Escribe cuánto salió</string>
+    <string name="hint_in">Escribe cuánto entró</string>
+    <string name="hint_credit">A crédito: se suma a lo pendiente de la tarjeta</string>
+    <string name="hint_card_payment">Pago de tarjeta: no se cuenta como gasto</string>
+    <string name="category_suggested">Categoría · sugerida por el motivo</string>
+    <string name="category_optional">Categoría (opcional)</string>
+    <string name="key_delete">Borrar</string>
+    <string name="save_out">Guardar gasto</string>
+    <string name="save_in">Guardar entrada</string>
+    <string name="more_options">Más opciones: fecha y repetir cada mes</string>
 </resources>

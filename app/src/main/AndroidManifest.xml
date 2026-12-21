@@ -26,7 +26,7 @@
             android:excludeFromRecents="true"
             android:taskAffinity=""
             android:theme="@style/Theme.MisGastos.Translucent"
-            android:windowSoftInputMode="stateVisible|adjustResize" />
+            android:windowSoftInputMode="adjustResize" />
 
         <receiver
             android:name=".widget.MisGastosWidget"

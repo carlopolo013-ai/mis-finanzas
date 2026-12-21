@@ -62,6 +62,7 @@ object Repo {
             read(f)
             file = f
         }
+        DriveSync.load(context)
         applyDue(context)
     }
 
@@ -175,6 +176,7 @@ object Repo {
             val f = file ?: return@execute
             runCatching { write(f) }
             MisGastosWidget.refreshAll(app)
+            DriveSync.schedule(app)
         }
     }
 

@@ -10,29 +10,22 @@ App Android nativa para llevar tus gastos personales, **en reales (R$)**, con un
 
 ### Qué hace
 
-- **Registrar movimientos** con monto, nombre y categoría.
-- **Salidas con `-`, entradas con `+`** delante de la cifra:
+- **Botón + en el centro** de la barra inferior: abre el registro rápido desde cualquier pantalla.
+- **Registro rápido con teclado propio**: eliges *Salió* o *Entró*, tecleas el monto en el teclado numérico de la app, escribes el **motivo** y marcas el medio (Efectivo, Nubank débito, Nubank crédito, PagBank). La categoría se sugiere sola por el motivo («uber» → Transporte) y se puede cambiar tocando su ícono. **Más opciones** abre el formulario completo (fecha y *Repetir cada mes*).
+- **Pegar un monto**: mantén pulsado el monto grande o toca el ícono del portapapeles. Entiende `R$ 1.234,56`, `1234.56`, `45,9` o `Total: R$ 89,90`. Si copias una línea con signo (`-45 uber nubank`), llena también el motivo y el medio. Revisa siempre el monto antes de guardar: con un solo separador seguido de tres dígitos (`1.500`) se toma como miles.
+- **Inicio**: lo que te queda en el mes, cuánto entró y salió, qué % de lo que entró ya gastaste y la comparación con el mes anterior; tarjeta de crédito por pagar; gasto por categoría con **presupuestos** (aviso al 80 % y al pasarte); últimos movimientos y gasto por medio de pago.
+- **Movimientos**: por día, con buscador y filtros (Todos / Salidas / Entradas). Tocar uno permite editarlo o borrarlo; todo se puede **deshacer**.
+- **Planificar**: *Deudas* (saldo, cuota, vencimiento, cuotas que faltan, **Pagué la cuota**) y *Proyección a 12 meses* (marca el mes en que quedarías en rojo y cuándo termina el seguro; puede usar tu gasto real promedio).
+- **Débito y crédito**: una compra con *Nubank crédito* cuenta como gasto ese día; pagar la factura va a *Pago de tarjeta* y **no** vuelve a contar. Ojo: la primera factura que pagues incluye compras de antes de usar la app; anótala como gasto normal.
+- **Movimientos mensuales** (alquiler, suscripciones, sueldo…): se anotan solos cada mes. Se gestionan en *Ajustes*.
+- **Ajustes**: tema Océano oscuro, claro o automático; **copia automática en Google Drive**; copia de seguridad manual y restaurar; medio de pago habitual; exportar CSV (guardar o copiar).
+- **Widget**: lo que te queda en el mes, entró/salió, últimos movimientos y un botón **+** que abre el registro rápido sin entrar a la app. Se puede estirar para ver más movimientos.
 
-  | Escribes | Resultado |
-  |---|---|
-  | `-45 supermercado` | salida de R$ 45, categoría *Supermercado* |
-  | `+100 sueldo` | entrada de R$ 100, categoría *Trabajo* |
-  | `-1.234,50 alquiler` | salida de R$ 1.234,50, categoría *Alquiler* |
-  | `18/12 -30 uber` | salida de R$ 30 con fecha 18/12 (sin fecha = hoy) |
+### Copia automática en Google Drive (opcional)
 
-  El signo es obligatorio. La categoría se deduce del nombre; con **Formulario completo** la eliges a mano. Tocar un movimiento de la lista permite editarlo o borrarlo, y cada alta o baja se puede **deshacer**.
-- **Resumen del mes**: saldo, cuánto **entró** y cuánto **salió**, con navegación entre meses, y la lista de movimientos por día.
-- **Medios de pago** (Efectivo, Nubank débito, Nubank crédito, PagBank): agrega la palabra a la línea (`-45 supermercado nubank`) o elígelo en el formulario. La app recuerda el último que usaste.
-- **Registro rápido**: eliges *Salió (−)* o *Entró (+)*, escribes el monto y el **motivo**, marcas con qué pagaste o dónde entra la plata (Efectivo, Nubank débito, Nubank crédito, PagBank) y la categoría se sugiere sola a partir del motivo (se puede cambiar).
-- **Tema Océano** oscuro, claro o automático (según el teléfono), en *Datos → Apariencia*. El widget también cambia.
-- **Débito y crédito**: `-80 supermercado credito` es una compra con *Nubank crédito* y cuenta como gasto ese día. Pagar la factura (`-1.200 fatura`) va a *Pago de tarjeta* y **no** vuelve a contar en «Salió». *Resumen* muestra **Tarjeta de crédito por pagar**. Ojo: la primera factura que pagues incluye compras de antes de usar la app; anótala como gasto normal (`-1.200 compras tarjeta`).
-- **Movimientos mensuales**: en el formulario completo marca **Repetir cada mes** (alquiler, suscripciones, sueldo…) y la app lo anota sola cada mes ese día (🔁). Se gestionan al final de *Movimientos*.
-- **Copia de seguridad**: en *Datos*, **Guardar copia** crea un archivo con todo (guárdalo en Google Drive o en tu correo) y **Restaurar copia** lo vuelve a cargar, por ejemplo en un celular nuevo. La app avisa si pasan más de 30 días sin copia.
-- **Presupuestos por categoría**: en *Resumen* ves el gasto de cada categoría con una barra contra su presupuesto (aviso al 80 % y al pasarte) y el gasto por medio de pago.
-- **Deudas**: acreedor, saldo, cuota y día de vencimiento; deuda total, cuotas por mes y días que faltan. **Pagué la cuota** descuenta el saldo y anota el gasto.
-- **Proyección a 12 meses**: ingresos, seguro de desempleo (hasta qué mes), gasto estimado y ahorro inicial → cuánto te falta o sobra cada mes y acumulado. Puede usar tu gasto real promedio.
-- **Exportar CSV** para Excel / Google Sheets (punto y coma, coma decimal): guardar en un archivo o copiar.
-- **Widget**: saldo del mes, entró/salió y los últimos movimientos (nombre y categoría), con el botón **+ Registrar** para anotar uno al instante sin abrir la app. Se puede estirar para ver más movimientos.
+En *Ajustes → Copia automática* toca **Activar copia en Drive**, elige Google Drive en el selector y la carpeta. Desde entonces la app reescribe el archivo `mis-finanzas-datos.json` unos segundos después de cada cambio. Está **apagada de fábrica** y se desactiva en el mismo lugar (el archivo de Drive no se borra solo).
+
+Con la copia en Drive tus datos dejan de estar solo en el teléfono: quedan en tu cuenta de Google y Claude los lee para el informe semanal. El archivo no va cifrado (si lo estuviera, tampoco Claude podría leerlo).
 
 ### Descargar e instalar el APK (sin Android Studio)
 
@@ -55,7 +48,7 @@ Con JDK 17 y el SDK de Android: `./gradlew assembleRelease`. El APK queda en `ap
 
 ### Dónde se guardan los datos
 
-En un archivo (`movimientos.json`) en el almacenamiento privado de la app. La app y el widget leen y escriben ahí mismo, por eso siempre muestran lo mismo. Si desinstalas la app, **se borran los datos**: guarda una copia de seguridad desde *Datos*.
+En un archivo (`movimientos.json`) en el almacenamiento privado de la app. La app y el widget leen y escriben ahí mismo, por eso siempre muestran lo mismo. Si desinstalas la app, **se borran los datos**: guarda una copia de seguridad desde *Ajustes* o activa la copia automática en Drive.
 
 ---
 
@@ -65,29 +58,22 @@ App Android nativo para controlar seus gastos pessoais, **em reais (R$)**, com u
 
 ### O que faz
 
-- **Registrar movimentos** com valor, nome e categoria.
-- **Saídas com `-`, entradas com `+`** na frente do valor:
+- **Botão + no centro** da barra inferior: abre o registro rápido de qualquer tela.
+- **Registro rápido com teclado próprio**: escolha *Salió* (saiu) ou *Entró* (entrou), digite o valor no teclado numérico do app, escreva o **motivo** e marque o meio (Efectivo, Nubank débito, Nubank crédito, PagBank). A categoria é sugerida pelo motivo («uber» → Transporte) e dá para trocar tocando no ícone. **Más opciones** abre o formulário completo (data e *Repetir cada mes*).
+- **Colar um valor**: segure o valor grande ou toque no ícone da área de transferência. Entende `R$ 1.234,56`, `1234.56`, `45,9` ou `Total: R$ 89,90`. Se você copiar uma linha com sinal (`-45 uber nubank`), preenche também o motivo e o meio. Confira sempre o valor antes de salvar: um único separador seguido de três dígitos (`1.500`) é lido como milhar.
+- **Inicio**: quanto sobra no mês, quanto entrou e saiu, que % do que entrou já foi gasto e a comparação com o mês anterior; cartão de crédito a pagar; gasto por categoria com **orçamentos** (aviso aos 80 % e ao estourar); últimos movimentos e gasto por meio de pagamento.
+- **Movimientos**: por dia, com busca e filtros (Todos / Salidas / Entradas). Tocar num movimento permite editar ou apagar; tudo pode ser **desfeito**.
+- **Planificar**: *Deudas* (saldo, parcela, vencimento, parcelas que faltam, **Pagué la cuota**) e *Proyección* de 12 meses (marca o mês em que você ficaria no vermelho e quando termina o seguro; pode usar seu gasto real médio).
+- **Débito e crédito**: uma compra no *Nubank crédito* conta como gasto nesse dia; pagar a fatura vai para *Pago de tarjeta* e **não** conta de novo. Atenção: a primeira fatura que você pagar inclui compras de antes de usar o app; anote-a como gasto normal.
+- **Movimentos mensais** (aluguel, assinaturas, salário…): são anotados sozinhos todo mês. Ficam em *Ajustes*.
+- **Ajustes**: tema Océano escuro, claro ou automático; **cópia automática no Google Drive**; cópia de segurança manual e restaurar; meio de pagamento habitual; exportar CSV (salvar ou copiar).
+- **Widget**: quanto sobra no mês, entrou/saiu, últimos movimentos e um botão **+** que abre o registro rápido sem entrar no app. Dá para esticá-lo e ver mais movimentos.
 
-  | Você digita | Resultado |
-  |---|---|
-  | `-45 supermercado` | saída de R$ 45, categoria *Supermercado* |
-  | `+100 salário` | entrada de R$ 100, categoria *Trabalho* |
-  | `-1.234,50 aluguel` | saída de R$ 1.234,50, categoria *Aluguel* |
-  | `18/12 -30 uber` | saída de R$ 30 com data 18/12 (sem data = hoje) |
+### Cópia automática no Google Drive (opcional)
 
-  O sinal é obrigatório. A categoria é deduzida do nome; no **Formulário completo** você escolhe à mão. Tocar num movimento da lista permite editá-lo ou apagá-lo, e cada inclusão ou exclusão pode ser **desfeita**.
-- **Resumo do mês**: saldo, quanto **entrou** e quanto **saiu**, com navegação entre meses, e a lista de movimentos por dia.
-- **Meios de pagamento** (Efectivo, Nubank débito, Nubank crédito, PagBank): acrescente a palavra na linha (`-45 supermercado nubank`, `dinheiro` também vale) ou escolha no formulário. O app lembra o último usado.
-- **Registro rápido**: escolha *Salió (−)* ou *Entró (+)*, digite o valor e o **motivo**, marque com o que pagou ou onde entra o dinheiro (Efectivo, Nubank débito, Nubank crédito, PagBank); a categoria é sugerida a partir do motivo (dá para trocar).
-- **Tema Océano** escuro, claro ou automático (conforme o celular), em *Datos → Apariencia*. O widget também muda.
-- **Débito e crédito**: `-80 supermercado credito` é uma compra no *Nubank crédito* e conta como gasto nesse dia. Pagar a fatura (`-1.200 fatura`) vai para *Pago de tarjeta* e **não** conta de novo em «Salió». O *Resumen* mostra **Tarjeta de crédito por pagar** (cartão a pagar). Atenção: a primeira fatura que você pagar inclui compras de antes de usar o app; anote-a como gasto normal (`-1.200 compras cartão`).
-- **Movimentos mensais**: no formulário completo marque **Repetir cada mes** (aluguel, assinaturas, salário…) e o app anota sozinho todo mês nesse dia (🔁). Ficam no final de *Movimientos*.
-- **Cópia de segurança**: em *Datos*, **Guardar copia** cria um arquivo com tudo (salve no Google Drive ou no seu e-mail) e **Restaurar copia** carrega de volta, por exemplo num celular novo. O app avisa se passar mais de 30 dias sem cópia.
-- **Orçamentos por categoria**: no *Resumen* você vê o gasto de cada categoria com uma barra contra o orçamento (aviso aos 80 % e ao estourar) e o gasto por meio de pagamento.
-- **Dívidas**: credor, saldo, parcela e dia de vencimento; dívida total, parcelas por mês e dias que faltam. **Pagué la cuota** desconta o saldo e anota o gasto.
-- **Projeção de 12 meses**: renda, seguro-desemprego (até que mês), gasto estimado e reserva inicial → quanto falta ou sobra por mês e acumulado. Pode usar seu gasto real médio.
-- **Exportar CSV** para Excel / Google Planilhas (ponto e vírgula, vírgula decimal): salvar em arquivo ou copiar.
-- **Widget**: saldo do mês, entrou/saiu e os últimos movimentos (nome e categoria), com o botão **+ Registrar** para anotar um na hora sem abrir o app. Dá para esticá-lo e ver mais movimentos.
+Em *Ajustes → Copia automática* toque em **Activar copia en Drive**, escolha o Google Drive no seletor e a pasta. A partir daí o app regrava o arquivo `mis-finanzas-datos.json` alguns segundos depois de cada mudança. Vem **desligada** e se desativa no mesmo lugar (o arquivo no Drive não é apagado sozinho).
+
+Com a cópia no Drive seus dados deixam de ficar só no celular: ficam na sua conta Google e o Claude os lê para o relatório semanal. O arquivo não é criptografado (se fosse, o Claude também não conseguiria lê-lo).
 
 > Os textos do app estão em espanhol; as palavras que você digita (`supermercado`, `mercado`, `aluguel`, `salário`, `uber`…) são reconhecidas tanto em português quanto em espanhol.
 
@@ -112,4 +98,8 @@ Com JDK 17 e o SDK do Android: `./gradlew assembleRelease`. O APK fica em `app/b
 
 ### Onde os dados ficam salvos
 
-Num arquivo (`movimientos.json`) no armazenamento privado do app. O app e o widget leem e gravam ali mesmo, por isso sempre mostram o mesmo. Se você desinstalar o app, **os dados são apagados**: faça uma cópia de segurança em *Datos*.
+Num arquivo (`movimientos.json`) no armazenamento privado do app. O app e o widget leem e gravam ali mesmo, por isso sempre mostram o mesmo. Se você desinstalar o app, **os dados são apagados**: faça uma cópia de segurança em *Ajustes* ou ative a cópia automática no Drive.
+
+---
+
+Tipografías / Tipografias: [Inter](https://github.com/rsms/inter) y [Space Grotesk](https://github.com/floriankarsten/space-grotesk), licencia SIL Open Font License 1.1 (ver `licencias/OFL-fuentes.txt`).

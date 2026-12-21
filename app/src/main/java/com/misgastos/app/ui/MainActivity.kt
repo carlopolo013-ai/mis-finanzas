@@ -3,37 +3,35 @@ package com.misgastos.app.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.misgastos.app.R
 import com.misgastos.app.core.Movement
 import com.misgastos.app.core.Recurring
+import com.misgastos.app.data.DriveSync
 import com.misgastos.app.data.Repo
 import java.time.YearMonth
 import java.util.UUID
@@ -50,7 +48,7 @@ class MainActivity : ComponentActivity() {
                 val view = LocalView.current
                 SideEffect {
                     window.statusBarColor = colors.bg.toArgb()
-                    window.navigationBarColor = colors.panel.toArgb()
+                    window.navigationBarColor = colors.nav.toArgb()
                     WindowCompat.getInsetsController(window, view).apply {
                         isAppearanceLightStatusBars = !colors.dark
                         isAppearanceLightNavigationBars = !colors.dark
@@ -64,26 +62,30 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Repo.applyDue(this)
+        // Por si la última copia a Drive falló (sin internet, por ejemplo).
+        if (DriveSync.status.value.error) DriveSync.schedule(this, 0L)
     }
 }
 
-private enum class Tab(val label: Int, val glyph: String) {
-    RESUMEN(R.string.tab_summary, "📊"),
-    MOVIMIENTOS(R.string.tab_movs, "🧾"),
-    DEUDAS(R.string.tab_debts, "💳"),
-    PROYECCION(R.string.tab_proj, "📈"),
-    DATOS(R.string.tab_data, "💾"),
+private enum class Tab(val label: Int, val icon: String) {
+    INICIO(R.string.tab_home, Ico.HOME),
+    MOVIMIENTOS(R.string.tab_movs, Ico.LIST),
+    PLANIFICAR(R.string.tab_plan, Ico.CALENDAR),
+    AJUSTES(R.string.tab_settings, Ico.SLIDERS),
 }
 
 /** Qué abrir en el formulario de movimiento: uno existente o uno nuevo (null). */
 private class EditorRequest(val movement: Movement?)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen() {
     val context = LocalContext.current
-    var tabIndex by rememberSaveable { mutableStateOf(0) }
+    var tabIndex by rememberSaveable { mutableIntStateOf(0) }
     var month by remember { mutableStateOf(YearMonth.now()) }
     var editor by remember { mutableStateOf<EditorRequest?>(null) }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val tab = Tab.entries[tabIndex]
@@ -102,34 +104,61 @@ fun MainScreen() {
     val openEditor: (Movement?) -> Unit = { m -> editor = EditorRequest(m) }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            NavigationBar(containerColor = Palette.Panel) {
-                Tab.entries.forEachIndexed { i, t ->
-                    NavigationBarItem(
-                        selected = i == tabIndex,
-                        onClick = { tabIndex = i },
-                        icon = { Text(t.glyph, fontSize = 20.sp) },
-                        label = { Text(stringResource(t.label), fontSize = 11.sp, maxLines = 1) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedTextColor = Palette.Accent,
-                            unselectedTextColor = Palette.Soft,
-                            indicatorColor = Palette.Panel2,
-                        ),
-                    )
-                }
+        containerColor = Palette.Bg,
+        snackbarHost = {
+            SnackbarHost(snackbar) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    shape = RoundedCornerShape(16.dp),
+                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                    actionColor = MaterialTheme.colorScheme.inversePrimary,
+                )
             }
+        },
+        bottomBar = {
+            BottomNav(selected = tabIndex, onSelect = { tabIndex = it }, onAdd = { sheetOpen = true })
         },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (tab) {
-                Tab.RESUMEN -> ResumenTab(month, { month = it }, announce, openEditor, onGoToData = { tabIndex = Tab.DATOS.ordinal })
-                Tab.MOVIMIENTOS -> MovimientosTab(month, { month = it }, announce, openEditor)
-                Tab.DEUDAS -> DeudasTab(announce)
-                Tab.PROYECCION -> ProyeccionTab()
-                Tab.DATOS -> DatosTab(announce)
+                Tab.INICIO -> InicioTab(
+                    month = month,
+                    onMonth = { month = it },
+                    openEditor = openEditor,
+                    onSeeAll = { tabIndex = Tab.MOVIMIENTOS.ordinal },
+                    onGoToSettings = { tabIndex = Tab.AJUSTES.ordinal },
+                )
+                Tab.MOVIMIENTOS -> MovimientosTab(month, { month = it }, openEditor)
+                Tab.PLANIFICAR -> PlanificarTab(announce)
+                Tab.AJUSTES -> AjustesTab(announce)
             }
+        }
+    }
+
+    if (sheetOpen) {
+        ModalBottomSheet(
+            onDismissRequest = { sheetOpen = false },
+            sheetState = sheetState,
+            containerColor = Palette.Sheet,
+            scrimColor = Color.Black.copy(alpha = if (LocalAppColors.current.dark) 0.6f else 0.4f),
+            dragHandle = { BottomSheetDefaults.DragHandle(color = Palette.Line) },
+        ) {
+            AddSheetContent(
+                onAdded = { m ->
+                    scope.launch { sheetState.hide() }.invokeOnCompletion { sheetOpen = false }
+                    month = YearMonth.from(m.date)
+                    announce(context.getString(R.string.added, m.signedAmount, m.category.label)) {
+                        Repo.remove(context, m.id)
+                    }
+                },
+                onMoreOptions = {
+                    scope.launch { sheetState.hide() }.invokeOnCompletion {
+                        sheetOpen = false
+                        editor = EditorRequest(null)
+                    }
+                },
+            )
         }
     }
 
@@ -176,6 +205,62 @@ fun MainScreen() {
                 Repo.remove(context, old.id)
                 announce(context.getString(R.string.deleted)) { Repo.upsert(context, old) }
             },
+        )
+    }
+}
+
+/** Barra inferior: dos pestañas, el botón + grande en el centro y dos pestañas más. */
+@Composable
+private fun BottomNav(selected: Int, onSelect: (Int) -> Unit, onAdd: () -> Unit) {
+    Surface(color = Palette.Nav, border = BorderStroke(1.dp, Palette.Line)) {
+        Row(
+            Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Tab.entries.take(2).forEach { t -> NavItem(t, t.ordinal == selected) { onSelect(t.ordinal) } }
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                val label = stringResource(R.string.add_movement)
+                Box(
+                    Modifier
+                        .size(58.dp)
+                        .shadow(10.dp, RoundedCornerShape(20.dp), ambientColor = Palette.Accent, spotColor = Palette.Accent)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Palette.Accent)
+                        .clickable(role = Role.Button, onClick = onAdd)
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) { Glyph(Ico.PLUS, Palette.OnAccent, size = 28.dp, stroke = 2.4f) }
+            }
+            Tab.entries.drop(2).forEach { t -> NavItem(t, t.ordinal == selected) { onSelect(t.ordinal) } }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.NavItem(t: Tab, on: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Tab, onClick = onClick)
+            .semantics { selected = on }
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .size(width = 56.dp, height = 30.dp)
+                .clip(RoundedCornerShape(15.dp))
+                .background(if (on) Palette.AccentTint else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) { Glyph(t.icon, if (on) Palette.Ink else Palette.Soft, size = 22.dp) }
+        Text(
+            stringResource(t.label),
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (on) Palette.Ink else Palette.Soft,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 4.dp),
         )
     }
 }

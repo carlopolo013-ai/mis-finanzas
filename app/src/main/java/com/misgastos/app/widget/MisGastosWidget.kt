@@ -75,7 +75,7 @@ class MisGastosWidget : AppWidgetProvider() {
             views.setTextColor(R.id.w_empty, c.soft)
             views.setTextViewText(
                 R.id.w_title,
-                context.getString(R.string.widget_title, Fechas.mesCapitalizado(today.monthValue)),
+                context.getString(R.string.widget_title, Fechas.mes(today.monthValue)),
             )
             views.setTextViewText(R.id.w_balance, Money.format(balance))
             views.setTextColor(R.id.w_balance, if (balance < 0) rose else white)
@@ -143,12 +143,12 @@ class MisGastosWidget : AppWidgetProvider() {
             return if (dark) {
                 WidgetColors(
                     R.drawable.widget_bg, R.drawable.widget_pill,
-                    0xFFF2F6FC.toInt(), 0xFF9FB0C8.toInt(), 0xFF7EE0A1.toInt(), 0xFFFF8A7A.toInt(), 0xFF062421.toInt(),
+                    0xFFEEF3FA.toInt(), 0xFF9AABC4.toInt(), 0xFF7EE0A1.toInt(), 0xFFFF8A7A.toInt(), 0xFF04211E.toInt(),
                 )
             } else {
                 WidgetColors(
                     R.drawable.widget_bg_light, R.drawable.widget_pill_light,
-                    0xFF0D1624.toInt(), 0xFF5B6B82.toInt(), 0xFF15803D.toInt(), 0xFFDC2626.toInt(), 0xFFFFFFFF.toInt(),
+                    0xFF0B1422.toInt(), 0xFF56657C.toInt(), 0xFF15803D.toInt(), 0xFFC2311F.toInt(), 0xFFFFFFFF.toInt(),
                 )
             }
         }
