@@ -2,7 +2,9 @@ package com.misgastos.app.data
 
 import android.content.Context
 import com.misgastos.app.core.Category
+import com.misgastos.app.core.BalanceBase
 import com.misgastos.app.core.Config
+import com.misgastos.app.core.GoalParams
 import com.misgastos.app.core.Debt
 import com.misgastos.app.core.Fechas
 import com.misgastos.app.core.Medio
@@ -309,7 +311,11 @@ object Repo {
             .put("until", p.benefitUntil?.let(Fechas::monthInput) ?: "")
             .put("spend", p.spend)
             .put("start", p.start)
+        val bal = JSONObject()
+        c.balances.forEach { (k, b) -> bal.put(k, JSONObject().put("c", b.cents).put("ts", b.ts)) }
+        val goal = JSONObject().put("days", c.goal.workDays).put("extra", c.goal.extraPct)
         return JSONObject().put("medio", c.medio.key).put("budgets", budgets).put("proj", proj).put("lastBackup", c.lastBackup).put("theme", c.theme.key)
+            .put("bal", bal).put("goal", goal)
     }
 
     private fun configFromJson(o: JSONObject): Config {
@@ -332,6 +338,14 @@ object Repo {
             proj = proj,
             lastBackup = o.optLong("lastBackup", 0L),
             theme = ThemeMode.fromKey(o.optString("theme")),
+            balances = buildMap {
+                o.optJSONObject("bal")?.let { b ->
+                    b.keys().forEach { k -> b.optJSONObject(k)?.let { put(k, BalanceBase(it.optLong("c"), it.optLong("ts"))) } }
+                }
+            },
+            goal = o.optJSONObject("goal")?.let {
+                GoalParams(workDays = it.optInt("days", 6).coerceIn(1, 7), extraPct = it.optInt("extra", 20).coerceIn(0, 200))
+            } ?: GoalParams(),
         )
     }
 }

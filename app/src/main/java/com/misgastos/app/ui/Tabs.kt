@@ -49,6 +49,11 @@ import com.misgastos.app.core.ProjParams
 import com.misgastos.app.core.ThemeMode
 import com.misgastos.app.core.Totals
 import com.misgastos.app.core.isExpense
+import com.misgastos.app.core.isIncome
+import com.misgastos.app.core.Accounts
+import com.misgastos.app.core.BalanceBase
+import com.misgastos.app.core.Goals
+import com.misgastos.app.core.GoalParams
 import com.misgastos.app.data.DriveSync
 import com.misgastos.app.data.Repo
 import java.time.Instant
@@ -72,14 +77,14 @@ fun InicioTab(
     openEditor: (Movement?) -> Unit,
     onSeeAll: () -> Unit,
     onGoToSettings: () -> Unit,
+    onGoToGoals: () -> Unit,
+    announce: Announce,
 ) {
     val context = LocalContext.current
     val all by Repo.movements.collectAsState()
     val config by Repo.config.collectAsState()
     val dark = LocalAppColors.current.dark
     var editBudgets by remember { mutableStateOf(false) }
-    val cardPending = remember(all) { Card.pending(all) }
-    val usesCredit = remember(all) { Card.usesCredit(all) }
     val needsBackup = remember(all, config.lastBackup) { backupOverdue(all, config.lastBackup) }
     val drive by DriveSync.status.collectAsState()
 
@@ -145,22 +150,13 @@ fun InicioTab(
             HeroCard(month, balance, income, expense, prevExpense, Modifier.padding(top = 16.dp))
         }
 
-        if (usesCredit) {
-            item(key = "card") {
-                Panel(Modifier.padding(top = 14.dp), padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        TintedIcon(Ico.CARD, Palette.Warn, Palette.WarnTint)
-                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                            Text(stringResource(R.string.card_pending), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink)
-                            Text(
-                                stringResource(if (cardPending > 0) R.string.card_pending_short else R.string.card_clear),
-                                fontSize = 12.5.sp,
-                                color = Palette.Soft,
-                            )
-                        }
-                        MoneyText(Money.format(cardPending), color = if (cardPending > 0) Palette.Warn else Palette.Soft, size = 16.sp)
-                    }
-                }
+        item(key = "money") {
+            MoneyCard(Modifier.padding(top = 14.dp), announce)
+        }
+
+        if (month == YearMonth.now()) {
+            item(key = "goal") {
+                GoalCard(onOpen = onGoToGoals, modifier = Modifier.padding(top = 14.dp))
             }
         }
 
@@ -487,7 +483,7 @@ fun MovimientosTab(month: YearMonth, onMonth: (YearMonth) -> Unit, openEditor: (
         }
         byDay.forEach { (day, dayMovs) ->
             item(key = "day-$day") {
-                val net = dayMovs.sumOf { m -> if (m.type == MovType.IN) m.cents else if (m.isExpense) -m.cents else 0L }
+                val net = dayMovs.sumOf { m -> if (m.isIncome) m.cents else if (m.isExpense) -m.cents else 0L }
                 Column(Modifier.padding(top = 14.dp)) {
                     Row(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
                         Text(dayLabel(day), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Palette.Soft, modifier = Modifier.weight(1f))
@@ -535,20 +531,23 @@ private fun MiniStat(label: String, value: String, color: Color, modifier: Modif
 private class DebtRequest(val debt: Debt?)
 
 @Composable
-fun PlanificarTab(announce: Announce) {
-    var seg by rememberSaveable { mutableIntStateOf(0) }
+fun PlanificarTab(announce: Announce, seg: Int, onSeg: (Int) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
             ScreenTitle(stringResource(R.string.tab_plan))
             Segmented(
-                listOf(stringResource(R.string.tab_debts), stringResource(R.string.tab_proj)),
+                listOf(stringResource(R.string.tab_debts), stringResource(R.string.tab_proj), stringResource(R.string.tab_goals)),
                 seg,
-                { seg = it },
+                onSeg,
                 Modifier.padding(top = 14.dp),
             )
         }
         Box(Modifier.weight(1f)) {
-            if (seg == 0) DeudasContent(announce) else ProyeccionContent()
+            when (seg) {
+                0 -> DeudasContent(announce)
+                1 -> ProyeccionContent()
+                else -> MetasContent()
+            }
         }
     }
 }

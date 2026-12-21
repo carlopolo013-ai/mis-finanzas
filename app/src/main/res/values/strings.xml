@@ -230,4 +230,54 @@
     <string name="save_out">Guardar gasto</string>
     <string name="save_in">Guardar entrada</string>
     <string name="more_options">Más opciones: fecha y repetir cada mes</string>
+
+    <!-- Tu dinero hoy -->
+    <string name="close">Cerrar</string>
+    <string name="amount">Monto</string>
+    <string name="money_title">Tu dinero hoy</string>
+    <string name="money_total">Efectivo + cuentas</string>
+    <string name="money_set_real">Toca para anotar el saldo real</string>
+    <string name="money_after_card">Si la pagas toda, te quedan %1$s</string>
+    <string name="money_move">Mover entre cuentas</string>
+    <string name="money_move_note">Para sacar efectivo o depositar: no cuenta como gasto ni como ingreso.</string>
+    <string name="money_from">Sale de</string>
+    <string name="money_to">Entra a</string>
+    <string name="money_moved">%1$s de %2$s a %3$s</string>
+    <string name="money_move_info">%1$s · %2$s
+%3$s
+
+No cuenta como gasto ni como ingreso.</string>
+    <string name="money_adjust_title">Saldo real de %1$s</string>
+    <string name="money_adjust_cash">Cuenta el efectivo que tienes y escríbelo. Desde ahora la app suma y resta lo que anotes en efectivo.</string>
+    <string name="money_adjust_bank">Mira el saldo en la app del banco y escríbelo. Desde ahora la app suma y resta lo que anotes con esta cuenta.</string>
+    <string name="money_saved">Saldo de %1$s guardado</string>
+
+    <!-- Meta diaria -->
+    <string name="tab_goals">Metas</string>
+    <string name="goal_title">Meta diaria de ingresos</string>
+    <string name="goal_cover">Para cubrir tus cuentas</string>
+    <string name="goal_extra">Con +%1$d %% para colchón e inversión</string>
+    <string name="goal_per_day">por día de trabajo</string>
+    <string name="goal_done">Cubierto</string>
+    <string name="goal_footer">Faltan %1$s este mes en %2$d días de trabajo, hoy incluido.</string>
+    <string name="goal_covered">Cuentas del mes cubiertas: ya ganaste %1$s.</string>
+    <string name="goal_no_days">No quedan días de trabajo este mes y faltan %1$s.</string>
+    <string name="goal_how">Cómo se calcula</string>
+    <string name="goal_need">Necesitas en el mes</string>
+    <string name="goal_earned">Ya ganaste este mes</string>
+    <string name="goal_expected">Seguro de desempleo por recibir</string>
+    <string name="goal_remaining">Te falta</string>
+    <string name="goal_days_left">Días de trabajo que quedan</string>
+    <string name="goal_month_fixed">Meta fija del mes por día (sin / con extra)</string>
+    <string name="goal_note">«Necesitas en el mes» es el gasto mensual previsto de Proyección; cámbialo ahí. La meta de hoy se recalcula cada día con lo que ya ganaste: si un día ganas menos, los siguientes suben.</string>
+    <string name="goal_real_higher">Tu gasto real promedio (%1$s) es mayor que el previsto (%2$s): con este, la meta se queda corta.</string>
+    <string name="goal_extra_title">El %1$d %% extra</string>
+    <string name="goal_extra_month">Son %1$s más al mes.</string>
+    <string name="goal_extra_advice">Primero llena el colchón de emergencia hasta unos 3 meses de gastos (%1$s) en una cuenta que rinda y que puedas sacar al día. Recién después, lo que sobre va a inversión.</string>
+    <string name="goal_params">Parámetros</string>
+    <string name="goal_workdays">Días que trabajas</string>
+    <string name="goal_d5">Lun a vie</string>
+    <string name="goal_d6">Lun a sáb</string>
+    <string name="goal_d7">Todos</string>
+    <string name="goal_pct">% extra para colchón e inversión</string>
 </resources>

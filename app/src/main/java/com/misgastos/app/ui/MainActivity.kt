@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.misgastos.app.R
+import com.misgastos.app.core.Accounts
 import com.misgastos.app.core.Movement
 import com.misgastos.app.core.Recurring
 import com.misgastos.app.data.DriveSync
@@ -82,6 +83,7 @@ private class EditorRequest(val movement: Movement?)
 fun MainScreen() {
     val context = LocalContext.current
     var tabIndex by rememberSaveable { mutableIntStateOf(0) }
+    var planSeg by rememberSaveable { mutableIntStateOf(0) }
     var month by remember { mutableStateOf(YearMonth.now()) }
     var editor by remember { mutableStateOf<EditorRequest?>(null) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -128,9 +130,11 @@ fun MainScreen() {
                     openEditor = openEditor,
                     onSeeAll = { tabIndex = Tab.MOVIMIENTOS.ordinal },
                     onGoToSettings = { tabIndex = Tab.AJUSTES.ordinal },
+                    onGoToGoals = { planSeg = 2; tabIndex = Tab.PLANIFICAR.ordinal },
+                    announce = announce,
                 )
                 Tab.MOVIMIENTOS -> MovimientosTab(month, { month = it }, openEditor)
-                Tab.PLANIFICAR -> PlanificarTab(announce)
+                Tab.PLANIFICAR -> PlanificarTab(announce, planSeg) { planSeg = it }
                 Tab.AJUSTES -> AjustesTab(announce)
             }
         }
@@ -162,7 +166,21 @@ fun MainScreen() {
         }
     }
 
-    editor?.let { req ->
+    val transfer = editor?.movement?.takeIf { it.category.isTransfer }
+    if (transfer != null) {
+        TransferInfoDialog(
+            m = transfer,
+            onDismiss = { editor = null },
+            onDelete = {
+                editor = null
+                val ids = Accounts.transferPair(transfer)
+                val old = Repo.movements.value.filter { it.id in ids }
+                ids.forEach { Repo.remove(context, it) }
+                announce(context.getString(R.string.deleted)) { old.forEach { Repo.upsert(context, it) } }
+            },
+        )
+    }
+    editor?.takeIf { transfer == null }?.let { req ->
         MovementDialog(
             initial = req.movement,
             onDismiss = { editor = null },

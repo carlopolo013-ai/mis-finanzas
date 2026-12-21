@@ -89,6 +89,7 @@ fun lookOf(c: Category): CatLook = when (c) {
     Category.TRABAJO -> CatLook(Ico.BRIEF, "Trabajo", Hues.teal)
     Category.SEGURO -> CatLook(Ico.SHIELD, "Seguro", Hues.blue)
     Category.OTROS_IN -> CatLook(Ico.COINS, "Otros", Hues.green)
+    Category.MOVER_SALE, Category.MOVER_ENTRA -> CatLook(Ico.REPEAT, "Entre cuentas", Hues.slate)
 }
 
 /** Dibuja un ícono de trazo. */

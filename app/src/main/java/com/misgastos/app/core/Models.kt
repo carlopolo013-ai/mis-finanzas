@@ -9,7 +9,13 @@ enum class MovType { IN, OUT }
  * Categorías. Las claves (key) son estables: se guardan en el archivo de datos.
  * [countsAsExpense] = false: no suma en "Salió" (pagar la factura de la tarjeta, cuyas compras ya se contaron).
  */
-enum class Category(val key: String, val label: String, val type: MovType, val countsAsExpense: Boolean = true) {
+enum class Category(
+    val key: String,
+    val label: String,
+    val type: MovType,
+    val countsAsExpense: Boolean = true,
+    val countsAsIncome: Boolean = true,
+) {
     ALQUILER("alquiler", "Alquiler", MovType.OUT),
     SUPERMERCADO("mercado", "Supermercado", MovType.OUT),
     TRANSPORTE("transporte", "Transporte", MovType.OUT),
@@ -24,10 +30,16 @@ enum class Category(val key: String, val label: String, val type: MovType, val c
 
     TRABAJO("trabajo", "Trabajo", MovType.IN),
     SEGURO("seguro", "Seguro de desempleo", MovType.IN),
-    OTROS_IN("otros_in", "Otros ingresos", MovType.IN);
+    OTROS_IN("otros_in", "Otros ingresos", MovType.IN),
+
+    /** Pasar plata entre tus cuentas (sacar efectivo, depositar): no es gasto ni ingreso. */
+    MOVER_SALE("mover_sale", "Entre mis cuentas", MovType.OUT, countsAsExpense = false),
+    MOVER_ENTRA("mover_entra", "Entre mis cuentas", MovType.IN, countsAsIncome = false);
+
+    val isTransfer: Boolean get() = this == MOVER_SALE || this == MOVER_ENTRA
 
     companion object {
-        fun forType(type: MovType): List<Category> = entries.filter { it.type == type }
+        fun forType(type: MovType): List<Category> = entries.filter { it.type == type && !it.isTransfer }
 
         fun default(type: MovType): Category = if (type == MovType.IN) OTROS_IN else OTROS
 
@@ -82,11 +94,14 @@ object Pix {
     fun medioFor(medio: Medio): Medio = if (medio == Medio.EFECTIVO) Medio.NUBANK else medio
 }
 
-/** Salida que cuenta como gasto (no es un pago de factura). */
+/** Salida que cuenta como gasto (no es un pago de factura ni un paso entre cuentas). */
 val Movement.isExpense: Boolean get() = type == MovType.OUT && category.countsAsExpense
 
+/** Entrada que cuenta como ingreso (no es plata que pasó de una cuenta tuya a otra). */
+val Movement.isIncome: Boolean get() = type == MovType.IN && category.countsAsIncome
+
 object Totals {
-    fun income(list: List<Movement>): Long = list.filter { it.type == MovType.IN }.sumOf { it.cents }
+    fun income(list: List<Movement>): Long = list.filter { it.isIncome }.sumOf { it.cents }
     fun expense(list: List<Movement>): Long = list.filter { it.isExpense }.sumOf { it.cents }
     fun balance(list: List<Movement>): Long = income(list) - expense(list)
 }
@@ -118,7 +133,16 @@ data class Config(
     /** Momento de la última copia de seguridad (epoch ms), 0 = nunca. */
     val lastBackup: Long = 0,
     val theme: ThemeMode = ThemeMode.DARK,
+    /** Saldo real de cada cuenta (clave del medio) en un momento; lo anotado después se suma o resta. */
+    val balances: Map<String, BalanceBase> = emptyMap(),
+    val goal: GoalParams = GoalParams(),
 )
+
+/** Saldo real de una cuenta en el momento [ts] (epoch ms). */
+data class BalanceBase(val cents: Long, val ts: Long)
+
+/** Meta diaria: días que trabajas por semana (lunes a ...) y % extra para colchón o inversión. */
+data class GoalParams(val workDays: Int = 6, val extraPct: Int = 20)
 
 /** Apariencia: oscuro, claro o según el ajuste del teléfono. */
 enum class ThemeMode(val key: String, val label: String) {
