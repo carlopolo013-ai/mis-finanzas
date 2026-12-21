@@ -178,6 +178,7 @@ fun MainScreen() {
                         category = m.category,
                         note = m.note,
                         medio = m.medio,
+                        pix = m.pix,
                         day = m.date.dayOfMonth,
                         startMonth = YearMonth.from(m.date),
                         lastApplied = YearMonth.from(m.date),

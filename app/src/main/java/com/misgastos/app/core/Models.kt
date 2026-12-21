@@ -58,7 +58,12 @@ data class Movement(
     val note: String,
     val ts: Long,
     val medio: Medio = Medio.EFECTIVO,
+    /** Se pagó o recibió por Pix (desde la cuenta de [medio]). */
+    val pix: Boolean = false,
 ) {
+    /** "Nubank débito · Pix" o solo el medio. */
+    val medioLabel: String get() = Pix.label(medio, pix)
+
     /** Nombre a mostrar: la nota o, si está vacía, la categoría. */
     val title: String get() = note.ifBlank { category.label }
 
@@ -67,6 +72,14 @@ data class Movement(
 
     /** Creado automáticamente por un movimiento mensual. */
     val isFromRecurring: Boolean get() = id.startsWith(Recurring.ID_PREFIX)
+}
+
+/** Pix: no es un medio aparte, sale o entra por una cuenta (Nubank, PagBank). */
+object Pix {
+    fun label(medio: Medio, pix: Boolean): String = if (pix) "${medio.label} · Pix" else medio.label
+
+    /** El efectivo no hace Pix: se pasa a Nubank débito. */
+    fun medioFor(medio: Medio): Medio = if (medio == Medio.EFECTIVO) Medio.NUBANK else medio
 }
 
 /** Salida que cuenta como gasto (no es un pago de factura). */
@@ -132,6 +145,7 @@ data class Recurring(
     val day: Int,
     val startMonth: YearMonth,
     val lastApplied: YearMonth?,
+    val pix: Boolean = false,
 ) {
     val title: String get() = note.ifBlank { category.label }
     val signedAmount: String get() = (if (type == MovType.IN) "+ " else "− ") + Money.format(cents)
@@ -148,6 +162,7 @@ data class Recurring(
         note = note,
         ts = now,
         medio = medio,
+        pix = pix,
     )
 
     companion object {

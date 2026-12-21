@@ -148,10 +148,26 @@ class ParserTest {
         assertEquals(Medio.PAGBANK, ok("-10 pagbank uber").medio)
         assertEquals(Medio.EFECTIVO, ok("-10 pan dinheiro").medio)
         assertEquals(Medio.PAGBANK, Parser.parseLine("-10 pan", today, Medio.PAGBANK).let { (it as ParseResult.Ok).entry.medio })
-        // "pix" no es un medio: queda en el nombre y se usa el medio por defecto
+        // "pix" marca Pix, sale del nombre y, como el efectivo no hace Pix, pasa a Nubank débito
         val pix = ok("-10 pix fulano")
-        assertEquals(Medio.EFECTIVO, pix.medio)
-        assertEquals("pix fulano", pix.note)
+        assertTrue(pix.pix)
+        assertEquals(Medio.NUBANK, pix.medio)
+        assertEquals("fulano", pix.note)
+        val pb = ok("-30 pagbank PIX feria")
+        assertTrue(pb.pix)
+        assertEquals(Medio.PAGBANK, pb.medio)
+        assertEquals("feria", pb.note)
+        assertTrue(!ok("-10 pan nubank").pix)
+    }
+
+    @Test fun pixEnEtiquetaYCsv() {
+        val m = Movement("1", MovType.IN, 5000, Category.OTROS_IN, LocalDate.of(2026, 12, 18), "fulano", 1, Medio.NUBANK, pix = true)
+        assertEquals("Nubank débito · Pix", m.medioLabel)
+        assertTrue(Csv.build(listOf(m)).contains(";Nubank débito · Pix;"))
+        assertEquals(Medio.NUBANK, Pix.medioFor(Medio.EFECTIVO))
+        assertEquals(Medio.NUBANK_CREDITO, Pix.medioFor(Medio.NUBANK_CREDITO))
+        val r = Recurring("r", MovType.OUT, 100, Category.ALQUILER, "", Medio.PAGBANK, 5, java.time.YearMonth.of(2026, 12), null, pix = true)
+        assertTrue(r.toMovement(java.time.YearMonth.of(2027, 1), 0).pix)
     }
 
     // ---- deudas y proyección ----

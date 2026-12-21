@@ -63,6 +63,8 @@
     <string name="no_out">Sin gastos este mes.</string>
     <string name="by_medio">Por medio de pago</string>
     <string name="medio_label">Medio</string>
+    <string name="pix">Pix</string>
+    <string name="pix_label">Fue por Pix</string>
 
     <!-- Deudas -->
     <string name="debt_total">Deuda total</string>

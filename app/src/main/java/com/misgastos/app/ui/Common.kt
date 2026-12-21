@@ -260,7 +260,7 @@ fun MovementItem(m: Movement, showDate: Boolean, last: Boolean, onClick: () -> U
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    (if (m.isFromRecurring) "↻ " else "") + "${m.category.label} · ${m.medio.label}",
+                    (if (m.isFromRecurring) "↻ " else "") + "${m.category.label} · ${m.medioLabel}",
                     color = Palette.Soft,
                     fontSize = 12.5.sp,
                     maxLines = 1,

@@ -44,6 +44,7 @@ import com.misgastos.app.core.Medio
 import com.misgastos.app.core.MovType
 import com.misgastos.app.core.Money
 import com.misgastos.app.core.Movement
+import com.misgastos.app.core.Pix
 import com.misgastos.app.core.ProjParams
 import com.misgastos.app.core.ThemeMode
 import com.misgastos.app.core.Totals
@@ -429,7 +430,7 @@ fun MovimientosTab(month: YearMonth, onMonth: (YearMonth) -> Unit, openEditor: (
     val shown = remember(monthList, q, filter) {
         monthList.filter { m ->
             (filter == 0 || (filter == 1 && m.type == MovType.OUT) || (filter == 2 && m.type == MovType.IN)) &&
-                (q.isEmpty() || "${m.note} ${m.category.label} ${m.medio.label}".lowercase().contains(q))
+                (q.isEmpty() || "${m.note} ${m.category.label} ${m.medioLabel}".lowercase().contains(q))
         }
     }
     val byDay = remember(shown) { shown.groupBy { it.date } }
@@ -937,7 +938,7 @@ fun AjustesTab(announce: Announce) {
                         CategoryIcon(r.category, box = 38.dp, icon = 19.dp)
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(r.title, fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = Palette.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(stringResource(R.string.recurring_meta, r.day, r.category.label, r.medio.label), fontSize = 12.5.sp, color = Palette.Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(stringResource(R.string.recurring_meta, r.day, r.category.label, Pix.label(r.medio, r.pix)), fontSize = 12.5.sp, color = Palette.Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             MoneyText(r.signedAmount, color = if (r.type == MovType.IN) Palette.Income else Palette.Ink)

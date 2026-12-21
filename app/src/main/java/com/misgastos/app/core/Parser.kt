@@ -10,6 +10,7 @@ data class ParsedEntry(
     val date: LocalDate,
     val note: String,
     val medio: Medio,
+    val pix: Boolean = false,
 )
 
 sealed interface ParseResult {
@@ -105,8 +106,15 @@ object Parser {
             }
         }
 
+        // "pix": se marca como Pix y sale del nombre; el efectivo no hace Pix.
+        val pix = tokens.any { normalize(it) == "pix" }
+        if (pix) {
+            tokens.removeAll { normalize(it) == "pix" }
+            medio = Pix.medioFor(medio)
+        }
+
         val note = tokens.joinToString(" ").take(MAX_NOTE)
-        return ParseResult.Ok(ParsedEntry(type, cents, categorize(note, type), date, note, medio))
+        return ParseResult.Ok(ParsedEntry(type, cents, categorize(note, type), date, note, medio, pix))
     }
 
     private fun parseDate(token: String, today: LocalDate): LocalDate? {

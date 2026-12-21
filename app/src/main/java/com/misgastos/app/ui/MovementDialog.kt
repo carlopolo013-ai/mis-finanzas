@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -41,6 +42,7 @@ import com.misgastos.app.core.Medio
 import com.misgastos.app.core.MovType
 import com.misgastos.app.core.Money
 import com.misgastos.app.core.Movement
+import com.misgastos.app.core.Pix
 import com.misgastos.app.data.Repo
 import java.time.LocalDate
 import java.util.UUID
@@ -63,6 +65,7 @@ fun MovementDialog(
     var menuOpen by remember { mutableStateOf(false) }
     var medio by remember { mutableStateOf(initial?.medio ?: Repo.config.value.medio) }
     var medioMenuOpen by remember { mutableStateOf(false) }
+    var pix by remember { mutableStateOf(initial?.pix ?: false) }
     var repeat by remember { mutableStateOf(false) }
 
     val invalidAmount = stringResource(R.string.err_amount)
@@ -90,6 +93,7 @@ fun MovementDialog(
                 note = note.trim(),
                 ts = initial?.ts ?: System.currentTimeMillis(),
                 medio = medio,
+                pix = pix && medio != Medio.EFECTIVO,
             ),
             repeat,
         )
@@ -161,10 +165,18 @@ fun MovementDialog(
                         Medio.entries.forEach { md ->
                             DropdownMenuItem(
                                 text = { Text(md.label) },
-                                onClick = { medio = md; medioMenuOpen = false },
+                                onClick = { medio = md; medioMenuOpen = false; if (md == Medio.EFECTIVO) pix = false },
                             )
                         }
                     }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.pix_label), modifier = Modifier.weight(1f))
+                    Switch(checked = pix, onCheckedChange = {
+                        pix = it
+                        if (it) medio = Pix.medioFor(medio)
+                    })
                 }
 
                 OutlinedButton(

@@ -44,6 +44,7 @@ import com.misgastos.app.core.MovType
 import com.misgastos.app.core.Movement
 import com.misgastos.app.core.ParseResult
 import com.misgastos.app.core.Parser
+import com.misgastos.app.core.Pix
 import com.misgastos.app.data.Repo
 import java.time.LocalDate
 import java.util.UUID
@@ -70,6 +71,7 @@ fun AddSheetContent(
     var amount by remember { mutableStateOf("") }
     var motivo by remember { mutableStateOf("") }
     var medio by remember { mutableStateOf(config.medio) }
+    var pix by remember { mutableStateOf(false) }
     var manualCategory by remember { mutableStateOf<Category?>(null) }
     var hint by remember { mutableStateOf<Int?>(null) }
 
@@ -107,6 +109,7 @@ fun AddSheetContent(
                 amount = AmountInput.fromCents(r.entry.cents)
                 if (r.entry.note.isNotBlank()) motivo = r.entry.note.take(120)
                 medio = r.entry.medio
+                pix = r.entry.pix
                 manualCategory = null
                 hint = R.string.paste_ok
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -135,12 +138,14 @@ fun AddSheetContent(
             note = motivo.trim().take(120),
             ts = System.currentTimeMillis(),
             medio = md,
+            pix = pix && md != Medio.EFECTIVO,
         )
         Repo.upsert(context, m)
         if (config.medio != md) Repo.updateConfig(context) { it.copy(medio = md) }
         amount = ""
         motivo = ""
         manualCategory = null
+        pix = false
         hint = null
         focus.clearFocus()
         onAdded(m)
@@ -302,7 +307,12 @@ fun AddSheetContent(
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Medio.entries
                 .filter { type == MovType.OUT || !it.isCredit } // a la tarjeta de crédito no "entra" plata
-                .forEach { md -> ChoiceChip(md.label, selected = md == medio, onClick = { medio = md }) }
+                .forEach { md -> ChoiceChip(md.label, selected = md == medio, onClick = { medio = md; if (md == Medio.EFECTIVO) pix = false }) }
+            // Pix sale o entra por la cuenta elegida; al marcarlo con efectivo, pasa a Nubank débito.
+            ChoiceChip(stringResource(R.string.pix), selected = pix, filled = true, onClick = {
+                pix = !pix
+                if (pix) medio = Pix.medioFor(medio)
+            })
         }
 
         // Teclado

@@ -86,7 +86,7 @@ object Csv {
                 if (m.type == MovType.IN) "Entró" else "Salió",
                 Money.forInput(m.cents),
                 m.category.label,
-                m.medio.label,
+                m.medioLabel,
                 m.note,
             ).joinToString(";") { q(it) }
         }

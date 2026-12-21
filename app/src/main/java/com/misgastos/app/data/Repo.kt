@@ -237,6 +237,7 @@ object Repo {
         .put("n", m.note)
         .put("ts", m.ts)
         .put("m", m.medio.key)
+        .apply { if (m.pix) put("px", true) }
 
     private fun movFromJson(o: JSONObject): Movement {
         val type = if (o.getString("t") == "in") MovType.IN else MovType.OUT
@@ -249,6 +250,7 @@ object Repo {
             note = o.optString("n"),
             ts = o.optLong("ts"),
             medio = Medio.fromKey(o.optString("m")),
+            pix = o.optBoolean("px"),
         )
     }
 
@@ -279,6 +281,7 @@ object Repo {
         .put("day", r.day)
         .put("start", Fechas.monthInput(r.startMonth))
         .put("last", r.lastApplied?.let(Fechas::monthInput) ?: "")
+        .apply { if (r.pix) put("px", true) }
 
     private fun recFromJson(o: JSONObject): Recurring {
         val type = if (o.getString("t") == "in") MovType.IN else MovType.OUT
@@ -292,6 +295,7 @@ object Repo {
             day = o.optInt("day", 1).coerceIn(1, 31),
             startMonth = Fechas.parseMonth(o.getString("start")) ?: error("mes inválido"),
             lastApplied = Fechas.parseMonth(o.optString("last")),
+            pix = o.optBoolean("px"),
         )
     }
 
