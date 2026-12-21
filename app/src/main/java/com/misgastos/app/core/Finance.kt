@@ -93,3 +93,43 @@ object Csv {
         return "\uFEFF" + (listOf("fecha;tipo;monto;categoria;medio;nota") + rows).joinToString("\n")
     }
 }
+
+/** Suscripciones: movimientos mensuales de la categoría Suscripciones (normalmente en la tarjeta de crédito). */
+object Subs {
+    fun of(rec: List<Recurring>): List<Recurring> =
+        rec.filter { it.type == MovType.OUT && it.category == Category.SUSCRIPCIONES }
+
+    fun monthly(subs: List<Recurring>): Long = subs.sumOf { it.cents }
+
+    /** Ordenadas por el próximo cobro (hoy primero). */
+    fun byNextCharge(subs: List<Recurring>, today: LocalDate): List<Recurring> =
+        subs.sortedWith(compareBy<Recurring> { Finance.daysUntil(it.day, today) ?: 99 }.thenBy { it.title.lowercase() })
+
+    /**
+     * Una suscripción nueva cobrada el día [day]. Si ese día ya pasó este mes, [chargedThisMonth]
+     * dice si anotar ya el cobro de este mes (true) o empezar el mes que viene (false).
+     */
+    fun create(
+        id: String,
+        name: String,
+        cents: Long,
+        day: Int,
+        medio: Medio,
+        today: LocalDate,
+        chargedThisMonth: Boolean,
+    ): Recurring {
+        val month = YearMonth.from(today)
+        val passed = minOf(day, month.lengthOfMonth()) <= today.dayOfMonth
+        return Recurring(
+            id = id,
+            type = MovType.OUT,
+            cents = cents,
+            category = Category.SUSCRIPCIONES,
+            note = name.trim(),
+            medio = medio,
+            day = day.coerceIn(1, 31),
+            startMonth = month,
+            lastApplied = if (passed && !chargedThisMonth) month else null,
+        )
+    }
+}

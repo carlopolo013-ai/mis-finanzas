@@ -536,7 +536,7 @@ fun PlanificarTab(announce: Announce, seg: Int, onSeg: (Int) -> Unit) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp)) {
             ScreenTitle(stringResource(R.string.tab_plan))
             Segmented(
-                listOf(stringResource(R.string.tab_debts), stringResource(R.string.tab_proj), stringResource(R.string.tab_goals)),
+                listOf(stringResource(R.string.tab_debts), stringResource(R.string.tab_proj), stringResource(R.string.tab_goals), stringResource(R.string.tab_subs)),
                 seg,
                 onSeg,
                 Modifier.padding(top = 14.dp),
@@ -546,7 +546,8 @@ fun PlanificarTab(announce: Announce, seg: Int, onSeg: (Int) -> Unit) {
             when (seg) {
                 0 -> DeudasContent(announce)
                 1 -> ProyeccionContent()
-                else -> MetasContent()
+                2 -> MetasContent()
+                else -> SuscripcionesContent(announce)
             }
         }
     }

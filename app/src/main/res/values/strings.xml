@@ -280,4 +280,24 @@ No cuenta como gasto ni como ingreso.</string>
     <string name="goal_d6">Lun a sáb</string>
     <string name="goal_d7">Todos</string>
     <string name="goal_pct">% extra para colchón e inversión</string>
+
+    <!-- Suscripciones -->
+    <string name="tab_subs">Suscrip.</string>
+    <string name="subs_month">Al mes</string>
+    <string name="subs_year">Al año</string>
+    <string name="subs_on_card">%1$s al mes van a la tarjeta de crédito y suben la factura.</string>
+    <string name="subs_empty">Todavía no anotaste suscripciones. Agrega cada una con su valor y el día en que la cobran.</string>
+    <string name="subs_meta">Cobra el día %1$d · %2$s</string>
+    <string name="subs_today">Cobra hoy</string>
+    <string name="subs_tomorrow">Cobra mañana</string>
+    <string name="subs_in_days">En %1$d días</string>
+    <string name="subs_add">Agregar suscripción</string>
+    <string name="subs_edit">Editar suscripción</string>
+    <string name="subs_note">Cada cobro se anota solo el día que corresponde, como gasto de Suscripciones en el medio elegido (si es la tarjeta, suma a lo que debes de ella). No lo anotes también a mano o se contará dos veces.</string>
+    <string name="subs_name">Nombre</string>
+    <string name="subs_name_hint">Ej.: Netflix</string>
+    <string name="subs_day">Día de cobro</string>
+    <string name="subs_charge_now">El día %1$d de este mes ya pasó: anotar ese cobro ahora</string>
+    <string name="subs_added">%1$s agregada</string>
+    <string name="subs_deleted">%1$s quitada (los cobros ya anotados quedan)</string>
 </resources>
