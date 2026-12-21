@@ -1,6 +1,7 @@
 package com.misgastos.app.core
 
 import java.time.LocalDate
+import java.time.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -136,5 +137,67 @@ class ParserTest {
         assertEquals("sábado 19 de diciembre", Fechas.diaLargo(LocalDate.of(2026, 12, 19)))
         assertEquals("Diciembre", Fechas.mesCapitalizado(12))
         assertEquals("05/01/2026", Fechas.corta(LocalDate.of(2026, 1, 5)))
+    }
+
+    // ---- medio de pago ----
+
+    @Test fun medioDePago() {
+        val e = ok("-45 supermercado nubank")
+        assertEquals(Medio.NUBANK, e.medio)
+        assertEquals("supermercado", e.note)
+        assertEquals(Medio.PAGBANK, ok("-10 pagbank uber").medio)
+        assertEquals(Medio.EFECTIVO, ok("-10 pan dinheiro").medio)
+        assertEquals(Medio.PAGBANK, Parser.parseLine("-10 pan", today, Medio.PAGBANK).let { (it as ParseResult.Ok).entry.medio })
+        // "pix" no es un medio: queda en el nombre y se usa el medio por defecto
+        val pix = ok("-10 pix fulano")
+        assertEquals(Medio.EFECTIVO, pix.medio)
+        assertEquals("pix fulano", pix.note)
+    }
+
+    // ---- deudas y proyección ----
+
+    @Test fun diasHastaVencimiento() {
+        assertEquals(5, Finance.daysUntil(25, today))
+        assertEquals(0, Finance.daysUntil(20, today))
+        assertEquals(21, Finance.daysUntil(10, today))
+        assertEquals(18, Finance.daysUntil(31, LocalDate.of(2027, 2, 10)))
+        assertNull(Finance.daysUntil(0, today))
+    }
+
+    @Test fun proyeccionConValoresIniciales() {
+        val rows = Finance.project(ProjParams(), YearMonth.of(2026, 12))
+        assertEquals(12, rows.size)
+        assertEquals(-76_400L, rows[0].result)   // dic: 2600 + 1966 - 5330
+        assertEquals(-76_400L, rows[3].result)   // mar 2027: último mes con seguro
+        assertEquals(-273_000L, rows[4].result)  // abr 2027: 2600 - 5330
+        assertEquals(-2_489_600L, rows.last().accumulated)
+    }
+
+    @Test fun promedioRealDeGasto() {
+        fun out(d: LocalDate, c: Long) = Movement("x$d", MovType.OUT, c, Category.OTROS, d, "", 0)
+        val movs = listOf(
+            out(LocalDate.of(2026, 10, 5), 10_000),
+            out(LocalDate.of(2026, 11, 5), 20_000),
+            out(LocalDate.of(2026, 11, 9), 10_000),
+            out(LocalDate.of(2026, 12, 1), 99_900), // mes actual: no cuenta
+        )
+        assertEquals(20_000L to 2, Finance.realMonthlyAverage(movs, YearMonth.of(2026, 12)))
+        assertNull(Finance.realMonthlyAverage(emptyList(), YearMonth.of(2026, 12)))
+    }
+
+    @Test fun meses() {
+        assertEquals(YearMonth.of(2027, 3), Fechas.parseMonth("2027-03"))
+        assertEquals(YearMonth.of(2027, 3), Fechas.parseMonth("3/2027"))
+        assertNull(Fechas.parseMonth("2027-13"))
+        assertNull(Fechas.parseMonth("marzo"))
+        assertEquals("dic 26", Fechas.mesCorto(YearMonth.of(2026, 12)))
+        assertEquals("2027-03", Fechas.monthInput(YearMonth.of(2027, 3)))
+    }
+
+    @Test fun csv() {
+        val m = Movement("1", MovType.OUT, 4550, Category.SUPERMERCADO, LocalDate.of(2026, 12, 18), "pan; leche", 1, Medio.NUBANK)
+        val lines = Csv.build(listOf(m)).removePrefix("\uFEFF").lines()
+        assertEquals("fecha;tipo;monto;categoria;medio;nota", lines[0])
+        assertEquals("2026-12-18;Salió;45,50;Supermercado;Nubank;\"pan; leche\"", lines[1])
     }
 }

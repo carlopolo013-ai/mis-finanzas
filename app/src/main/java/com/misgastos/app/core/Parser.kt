@@ -9,6 +9,7 @@ data class ParsedEntry(
     val category: Category,
     val date: LocalDate,
     val note: String,
+    val medio: Medio,
 )
 
 sealed interface ParseResult {
@@ -27,6 +28,7 @@ sealed interface ParseResult {
  *     -45 supermercado         salida de R$ 45
  *     +100 sueldo              entrada de R$ 100
  *     18/12 -1.234,50 alquiler con fecha (sin fecha = hoy)
+ *     -45 supermercado nubank  con medio de pago (sin medio = [defaultMedio])
  *
  * El signo es obligatorio: "-" salida, "+" entrada. La categoría se deduce del nombre.
  */
@@ -36,6 +38,7 @@ object Parser {
     private val DATE = Regex("^(\\d{1,2})[/.-](\\d{1,2})(?:[/.-](\\d{2,4}))?$")
     private val DIACRITICS = Regex("\\p{InCombiningDiacriticalMarks}+")
     private const val MAX_NOTE = 120
+    private val MEDIO = Regex("^(nubank|nu|pagbank|pagseguro|pag|efectivo|efetivo|dinheiro|cash|especie)$")
 
     private fun rules(vararg pairs: Pair<Category, String>): List<Pair<Category, Regex>> =
         pairs.map { (cat, words) -> cat to Regex("(^|[^a-z0-9])($words)([^a-z0-9]|$)") }
@@ -67,7 +70,7 @@ object Parser {
         return rules.firstOrNull { (_, re) -> re.containsMatchIn(n) }?.first ?: Category.default(type)
     }
 
-    fun parseLine(line: String, today: LocalDate): ParseResult {
+    fun parseLine(line: String, today: LocalDate, defaultMedio: Medio = Medio.EFECTIVO): ParseResult {
         val tokens = line.replace('\u2212', '-').trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.toMutableList()
         if (tokens.isEmpty()) return ParseResult.NoAmount
 
@@ -85,8 +88,19 @@ object Parser {
         val cents = Money.parse(raw.substring(1)) ?: return ParseResult.NoAmount
         if (cents <= 0L) return ParseResult.NoAmount
 
+        var medio = defaultMedio
+        val mIdx = tokens.indexOfFirst { MEDIO.matches(normalize(it)) }
+        if (mIdx >= 0) {
+            val w = normalize(tokens.removeAt(mIdx))
+            medio = when {
+                w.startsWith("nu") -> Medio.NUBANK
+                w.startsWith("pag") -> Medio.PAGBANK
+                else -> Medio.EFECTIVO
+            }
+        }
+
         val note = tokens.joinToString(" ").take(MAX_NOTE)
-        return ParseResult.Ok(ParsedEntry(type, cents, categorize(note, type), date, note))
+        return ParseResult.Ok(ParsedEntry(type, cents, categorize(note, type), date, note, medio))
     }
 
     private fun parseDate(token: String, today: LocalDate): LocalDate? {

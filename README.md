@@ -22,6 +22,11 @@ App Android nativa para llevar tus gastos personales, **en reales (R$)**, con un
 
   El signo es obligatorio. La categoría se deduce del nombre; con **Formulario completo** la eliges a mano. Tocar un movimiento de la lista permite editarlo o borrarlo, y cada alta o baja se puede **deshacer**.
 - **Resumen del mes**: saldo, cuánto **entró** y cuánto **salió**, con navegación entre meses, y la lista de movimientos por día.
+- **Medios de pago** (Efectivo, Nubank, PagBank): agrega la palabra a la línea (`-45 supermercado nubank`) o elígelo en el formulario. La app recuerda el último que usaste.
+- **Presupuestos por categoría**: en *Resumen* ves el gasto de cada categoría con una barra contra su presupuesto (aviso al 80 % y al pasarte) y el gasto por medio de pago.
+- **Deudas**: acreedor, saldo, cuota y día de vencimiento; deuda total, cuotas por mes y días que faltan. **Pagué la cuota** descuenta el saldo y anota el gasto.
+- **Proyección a 12 meses**: ingresos, seguro de desempleo (hasta qué mes), gasto estimado y ahorro inicial → cuánto te falta o sobra cada mes y acumulado. Puede usar tu gasto real promedio.
+- **Exportar CSV** para Excel / Google Sheets (punto y coma, coma decimal): guardar en un archivo o copiar.
 - **Widget**: saldo del mes, entró/salió y los últimos movimientos (nombre y categoría), con el botón **+ Registrar** para anotar uno al instante sin abrir la app. Se puede estirar para ver más movimientos.
 
 ### Descargar e instalar el APK (sin Android Studio)
@@ -45,7 +50,7 @@ Con JDK 17 y el SDK de Android: `./gradlew assembleRelease`. El APK queda en `ap
 
 ### Dónde se guardan los datos
 
-En un archivo (`movimientos.json`) en el almacenamiento privado de la app. La app y el widget leen y escriben ahí mismo, por eso siempre muestran lo mismo. Si desinstalas la app, **se borran los datos**.
+En un archivo (`movimientos.json`) en el almacenamiento privado de la app. La app y el widget leen y escriben ahí mismo, por eso siempre muestran lo mismo. Si desinstalas la app, **se borran los datos**: exporta el CSV de vez en cuando como copia.
 
 ---
 
@@ -67,6 +72,11 @@ App Android nativo para controlar seus gastos pessoais, **em reais (R$)**, com u
 
   O sinal é obrigatório. A categoria é deduzida do nome; no **Formulário completo** você escolhe à mão. Tocar num movimento da lista permite editá-lo ou apagá-lo, e cada inclusão ou exclusão pode ser **desfeita**.
 - **Resumo do mês**: saldo, quanto **entrou** e quanto **saiu**, com navegação entre meses, e a lista de movimentos por dia.
+- **Meios de pagamento** (Efectivo, Nubank, PagBank): acrescente a palavra na linha (`-45 supermercado nubank`, `dinheiro` também vale) ou escolha no formulário. O app lembra o último usado.
+- **Orçamentos por categoria**: no *Resumen* você vê o gasto de cada categoria com uma barra contra o orçamento (aviso aos 80 % e ao estourar) e o gasto por meio de pagamento.
+- **Dívidas**: credor, saldo, parcela e dia de vencimento; dívida total, parcelas por mês e dias que faltam. **Pagué la cuota** desconta o saldo e anota o gasto.
+- **Projeção de 12 meses**: renda, seguro-desemprego (até que mês), gasto estimado e reserva inicial → quanto falta ou sobra por mês e acumulado. Pode usar seu gasto real médio.
+- **Exportar CSV** para Excel / Google Planilhas (ponto e vírgula, vírgula decimal): salvar em arquivo ou copiar.
 - **Widget**: saldo do mês, entrou/saiu e os últimos movimentos (nome e categoria), com o botão **+ Registrar** para anotar um na hora sem abrir o app. Dá para esticá-lo e ver mais movimentos.
 
 > Os textos do app estão em espanhol; as palavras que você digita (`supermercado`, `mercado`, `aluguel`, `salário`, `uber`…) são reconhecidas tanto em português quanto em espanhol.
@@ -92,4 +102,4 @@ Com JDK 17 e o SDK do Android: `./gradlew assembleRelease`. O APK fica em `app/b
 
 ### Onde os dados ficam salvos
 
-Num arquivo (`movimientos.json`) no armazenamento privado do app. O app e o widget leem e gravam ali mesmo, por isso sempre mostram o mesmo. Se você desinstalar o app, **os dados são apagados**.
+Num arquivo (`movimientos.json`) no armazenamento privado do app. O app e o widget leem e gravam ali mesmo, por isso sempre mostram o mesmo. Se você desinstalar o app, **os dados são apagados**: exporte o CSV de vez em quando como cópia.

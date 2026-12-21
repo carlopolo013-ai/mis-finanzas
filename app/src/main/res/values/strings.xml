@@ -44,4 +44,73 @@
     <string name="save">Guardar</string>
     <string name="cancel">Cancelar</string>
     <string name="delete">Borrar</string>
+
+    <!-- Pestañas -->
+    <string name="tab_summary">Resumen</string>
+    <string name="tab_movs">Movimientos</string>
+    <string name="tab_debts">Deudas</string>
+    <string name="tab_proj">Proyección</string>
+    <string name="tab_data">Datos</string>
+
+    <!-- Resumen: categorías, presupuestos y medios -->
+    <string name="by_category">Gasto por categoría</string>
+    <string name="edit_budgets">Editar presupuestos</string>
+    <string name="done_budgets">Listo</string>
+    <string name="budget">Presupuesto</string>
+    <string name="no_budget">sin presupuesto</string>
+    <string name="over_budget">%1$s sobre el presupuesto</string>
+    <string name="left_budget">%1$s disponible de %2$s</string>
+    <string name="no_out">Sin gastos este mes.</string>
+    <string name="by_medio">Por medio de pago</string>
+    <string name="medio_label">Medio</string>
+
+    <!-- Deudas -->
+    <string name="debt_total">Deuda total</string>
+    <string name="debt_monthly">Cuotas por mes</string>
+    <string name="no_debts">Sin deudas anotadas. Agrega cada una con su saldo, cuota y día de vencimiento.</string>
+    <string name="add_debt">Agregar deuda</string>
+    <string name="edit_debt">Editar deuda</string>
+    <string name="creditor">Acreedor</string>
+    <string name="debt_balance">Saldo (R$)</string>
+    <string name="debt_installment">Cuota (R$)</string>
+    <string name="debt_due">Vence el día</string>
+    <string name="note">Nota</string>
+    <string name="err_creditor">Escribe el nombre del acreedor</string>
+    <string name="installment_of">cuota %1$s</string>
+    <string name="due_today">vence hoy</string>
+    <string name="due_tomorrow">vence mañana</string>
+    <string name="due_in">vence en %1$d días</string>
+    <string name="due_day">día %1$d</string>
+    <string name="pay_installment">Pagué la cuota</string>
+    <string name="debt_paid">Cuota registrada como gasto</string>
+    <string name="edit">Editar</string>
+
+    <!-- Proyección -->
+    <string name="proj_head_neg">En 12 meses te faltan %1$s</string>
+    <string name="proj_head_pos">En 12 meses te sobran %1$s</string>
+    <string name="proj_sub">Faltante de %1$s/mes hasta que termina el seguro y de %2$s/mes desde %3$s.</string>
+    <string name="proj_acc">acumulado %1$s</string>
+    <string name="proj_params">Valores de la proyección</string>
+    <string name="proj_income">Trabajo en Oliveiras (R$/mes)</string>
+    <string name="proj_benefit">Seguro de desempleo (R$/mes)</string>
+    <string name="proj_until">Seguro hasta (AAAA-MM)</string>
+    <string name="proj_spend">Gasto estimado (R$/mes)</string>
+    <string name="proj_start">Ahorro inicial (R$)</string>
+    <string name="proj_note">Valores de partida, de tu planilla de diciembre: entran ≈ R$ 2.600 de Oliveiras y R$ 1.966 del seguro hasta marzo de 2027; faltan ≈ R$ 760/mes hasta marzo y ≈ R$ 2.730/mes desde abril, sin contar gastos en efectivo.</string>
+    <string name="proj_real">Tu gasto real anotado: %1$s/mes en promedio (%2$s).</string>
+    <string name="full_month_one">1 mes completo</string>
+    <string name="full_months">%1$d meses completos</string>
+    <string name="use_real">Usar este valor</string>
+
+    <!-- Datos -->
+    <string name="store_title">Dónde se guarda</string>
+    <string name="store_text">Solo en este celular, dentro de la app: sin servidor ni cuenta. La app y el widget usan los mismos datos. Si desinstalas la app se borran, así que exporta el CSV de vez en cuando como copia.</string>
+    <string name="export_title">Exportar para la planilla</string>
+    <string name="movs_count">%1$d movimientos en total.</string>
+    <string name="save_csv">Guardar CSV</string>
+    <string name="copy_csv">Copiar CSV</string>
+    <string name="csv_note">Todos los movimientos, separados por punto y coma y con coma decimal, para abrir en Excel o Google Sheets en portugués.</string>
+    <string name="csv_saved">CSV guardado</string>
+    <string name="csv_copied">CSV copiado</string>
+    <string name="fail">No se pudo completar. Intenta de nuevo.</string>
 </resources>

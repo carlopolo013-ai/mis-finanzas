@@ -3,6 +3,7 @@ package com.misgastos.app.core
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
+import java.time.YearMonth
 
 /** Formato y lectura de reales (R$). Todo en centavos para evitar errores de coma flotante. */
 object Money {
@@ -78,4 +79,22 @@ object Fechas {
 
     /** "18/12" */
     fun diaMes(d: LocalDate): String = "%02d/%02d".format(d.dayOfMonth, d.monthValue)
+
+    /** "dic 26" */
+    fun mesCorto(m: YearMonth): String = "${mes(m.monthValue).take(3)} ${(m.year % 100).toString().padStart(2, '0')}"
+
+    /** Lee "2027-03" o "03/2027". */
+    fun parseMonth(raw: String): YearMonth? {
+        val s = raw.trim()
+        Regex("^(\\d{4})-(\\d{1,2})$").matchEntire(s)?.let {
+            return runCatching { YearMonth.of(it.groupValues[1].toInt(), it.groupValues[2].toInt()) }.getOrNull()
+        }
+        Regex("^(\\d{1,2})/(\\d{4})$").matchEntire(s)?.let {
+            return runCatching { YearMonth.of(it.groupValues[2].toInt(), it.groupValues[1].toInt()) }.getOrNull()
+        }
+        return null
+    }
+
+    /** "2027-03" */
+    fun monthInput(m: YearMonth): String = "%04d-%02d".format(m.year, m.monthValue)
 }

@@ -36,9 +36,11 @@ import androidx.compose.ui.window.Dialog
 import com.misgastos.app.R
 import com.misgastos.app.core.Category
 import com.misgastos.app.core.Fechas
+import com.misgastos.app.core.Medio
 import com.misgastos.app.core.MovType
 import com.misgastos.app.core.Money
 import com.misgastos.app.core.Movement
+import com.misgastos.app.data.Repo
 import java.time.LocalDate
 import java.util.UUID
 
@@ -58,6 +60,8 @@ fun MovementDialog(
     var note by remember { mutableStateOf(initial?.note ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
+    var medio by remember { mutableStateOf(initial?.medio ?: Repo.config.value.medio) }
+    var medioMenuOpen by remember { mutableStateOf(false) }
 
     val invalidAmount = stringResource(R.string.err_amount)
 
@@ -83,6 +87,7 @@ fun MovementDialog(
                 date = date,
                 note = note.trim(),
                 ts = initial?.ts ?: System.currentTimeMillis(),
+                medio = medio,
             ),
         )
     }
@@ -140,6 +145,20 @@ fun MovementDialog(
                             DropdownMenuItem(
                                 text = { Text(c.label) },
                                 onClick = { category = c; menuOpen = false },
+                            )
+                        }
+                    }
+                }
+
+                Box {
+                    OutlinedButton(onClick = { medioMenuOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text("${stringResource(R.string.medio_label)}: ${medio.label}")
+                    }
+                    DropdownMenu(expanded = medioMenuOpen, onDismissRequest = { medioMenuOpen = false }) {
+                        Medio.entries.forEach { md ->
+                            DropdownMenuItem(
+                                text = { Text(md.label) },
+                                onClick = { medio = md; medioMenuOpen = false },
                             )
                         }
                     }

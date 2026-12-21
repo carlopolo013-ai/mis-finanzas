@@ -57,11 +57,11 @@ fun QuickEntry(
     val needSign = stringResource(R.string.err_need_sign)
 
     val preview = remember(text) {
-        (Parser.parseLine(text, LocalDate.now()) as? ParseResult.Ok)?.entry
+        (Parser.parseLine(text, LocalDate.now(), Repo.config.value.medio) as? ParseResult.Ok)?.entry
     }
 
     fun submit() {
-        when (val r = Parser.parseLine(text, LocalDate.now())) {
+        when (val r = Parser.parseLine(text, LocalDate.now(), Repo.config.value.medio)) {
             is ParseResult.Ok -> {
                 val e = r.entry
                 val m = Movement(
@@ -72,6 +72,7 @@ fun QuickEntry(
                     date = e.date,
                     note = e.note,
                     ts = System.currentTimeMillis(),
+                    medio = e.medio,
                 )
                 Repo.upsert(context, m)
                 text = ""
@@ -109,7 +110,7 @@ fun QuickEntry(
                     val label = stringResource(
                         if (preview.type == MovType.IN) R.string.preview_in else R.string.preview_out,
                         Money.format(preview.cents),
-                        preview.category.label,
+                        "${preview.category.label} · ${preview.medio.label}",
                     )
                     Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

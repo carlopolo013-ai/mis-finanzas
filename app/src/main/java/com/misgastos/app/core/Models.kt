@@ -1,6 +1,7 @@
 package com.misgastos.app.core
 
 import java.time.LocalDate
+import java.time.YearMonth
 
 enum class MovType { IN, OUT }
 
@@ -31,6 +32,17 @@ enum class Category(val key: String, val label: String, val type: MovType) {
     }
 }
 
+/** Medio de pago. */
+enum class Medio(val key: String, val label: String) {
+    EFECTIVO("efectivo", "Efectivo"),
+    NUBANK("nubank", "Nubank"),
+    PAGBANK("pagbank", "PagBank");
+
+    companion object {
+        fun fromKey(key: String?): Medio = entries.firstOrNull { it.key == key } ?: EFECTIVO
+    }
+}
+
 /** Un movimiento. El monto se guarda en centavos (siempre positivo); el signo lo da [type]. */
 data class Movement(
     val id: String,
@@ -40,6 +52,7 @@ data class Movement(
     val date: LocalDate,
     val note: String,
     val ts: Long,
+    val medio: Medio = Medio.EFECTIVO,
 ) {
     /** Nombre a mostrar: la nota o, si está vacía, la categoría. */
     val title: String get() = note.ifBlank { category.label }
@@ -53,3 +66,29 @@ object Totals {
     fun expense(list: List<Movement>): Long = list.filter { it.type == MovType.OUT }.sumOf { it.cents }
     fun balance(list: List<Movement>): Long = income(list) - expense(list)
 }
+
+/** Una deuda: cuánto se debe, cuota mensual y día de vencimiento (0 = sin día). */
+data class Debt(
+    val id: String,
+    val creditor: String,
+    val balance: Long,
+    val installment: Long,
+    val dueDay: Int,
+    val note: String,
+)
+
+/** Valores de la proyección a 12 meses (en centavos). Los iniciales son los de tu planilla de diciembre. */
+data class ProjParams(
+    val income: Long = 260_000,
+    val benefit: Long = 196_600,
+    val benefitUntil: YearMonth? = YearMonth.of(2027, 3),
+    val spend: Long = 533_000,
+    val start: Long = 0,
+)
+
+/** Configuración: presupuesto por categoría (clave de categoría -> centavos), medio por defecto y proyección. */
+data class Config(
+    val medio: Medio = Medio.EFECTIVO,
+    val budgets: Map<String, Long> = emptyMap(),
+    val proj: ProjParams = ProjParams(),
+)
