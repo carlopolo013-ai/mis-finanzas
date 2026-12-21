@@ -37,12 +37,42 @@ object Finance {
      */
     fun realMonthlyAverage(movs: List<Movement>, current: YearMonth): Pair<Long, Int>? {
         val perMonth = movs
-            .filter { it.type == MovType.OUT && YearMonth.from(it.date).isBefore(current) }
+            .filter { it.isExpense && YearMonth.from(it.date).isBefore(current) }
             .groupBy { YearMonth.from(it.date) }
             .mapValues { (_, l) -> l.sumOf { it.cents } }
         if (perMonth.isEmpty()) return null
         val avg = perMonth.values.sum() / perMonth.size
         return ((avg + 50) / 100 * 100) to perMonth.size
+    }
+}
+
+/** Tarjeta de crédito y movimientos mensuales. */
+object Card {
+    /**
+     * Lo que falta pagar de la tarjeta: compras con crédito menos pagos de factura, de todas las fechas.
+     * Nunca negativo (una factura con compras anteriores a la app no deja saldo a favor).
+     */
+    fun pending(movs: List<Movement>): Long {
+        val bought = movs.filter { it.isExpense && it.medio.isCredit }.sumOf { it.cents }
+        val paid = movs.filter { it.type == MovType.OUT && it.category == Category.PAGO_TARJETA }.sumOf { it.cents }
+        return (bought - paid).coerceAtLeast(0L)
+    }
+
+    fun usesCredit(movs: List<Movement>): Boolean =
+        movs.any { (it.isExpense && it.medio.isCredit) || it.category == Category.PAGO_TARJETA }
+}
+
+object Recurrence {
+    /** Meses que toca anotar de [r] hasta [today] inclusive (como máximo [max] de una vez). */
+    fun dueMonths(r: Recurring, today: LocalDate, max: Int = 12): List<YearMonth> {
+        val current = YearMonth.from(today)
+        var m = r.lastApplied?.plusMonths(1) ?: r.startMonth
+        val out = mutableListOf<YearMonth>()
+        while (!m.isAfter(current) && out.size < max) {
+            if (!r.dueDate(m).isAfter(today)) out += m
+            m = m.plusMonths(1)
+        }
+        return out
     }
 }
 

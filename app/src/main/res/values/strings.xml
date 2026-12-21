@@ -104,7 +104,7 @@
 
     <!-- Datos -->
     <string name="store_title">Dónde se guarda</string>
-    <string name="store_text">Solo en este celular, dentro de la app: sin servidor ni cuenta. La app y el widget usan los mismos datos. Si desinstalas la app se borran, así que exporta el CSV de vez en cuando como copia.</string>
+    <string name="store_text">Solo en este celular, dentro de la app: sin servidor ni cuenta. La app y el widget usan los mismos datos. Si desinstalas la app se borran: guarda una copia de seguridad (abajo) en Google Drive o en tu correo.</string>
     <string name="export_title">Exportar para la planilla</string>
     <string name="movs_count">%1$d movimientos en total.</string>
     <string name="save_csv">Guardar CSV</string>
@@ -113,4 +113,32 @@
     <string name="csv_saved">CSV guardado</string>
     <string name="csv_copied">CSV copiado</string>
     <string name="fail">No se pudo completar. Intenta de nuevo.</string>
+
+    <!-- Tarjeta de crédito -->
+    <string name="card_pending">Tarjeta de crédito por pagar</string>
+    <string name="card_pending_note">Compras con Nubank crédito menos pagos de factura (todas las fechas). Esas compras ya cuentan en «Salió»; pagar la factura no vuelve a contar.</string>
+
+    <!-- Movimientos mensuales -->
+    <string name="repeat_monthly">Repetir cada mes (día %1$d)</string>
+    <string name="from_recurring">🔁 Anotado automáticamente por un movimiento mensual.</string>
+    <string name="recurring_title">Movimientos mensuales</string>
+    <string name="recurring_note">Se anotan solos el día que toca (alquiler, suscripciones, sueldo…). Para crear uno, marca «Repetir cada mes» en el formulario completo.</string>
+    <string name="recurring_meta">día %1$d · %2$s · %3$s</string>
+    <string name="recurring_removed">Ya no se repite. Lo anotado se mantiene.</string>
+    <string name="remove">Quitar</string>
+
+    <!-- Copia de seguridad -->
+    <string name="backup_title">Copia de seguridad</string>
+    <string name="backup_never">Todavía no guardaste ninguna copia.</string>
+    <string name="backup_last">Última copia: %1$s</string>
+    <string name="backup_save">Guardar copia</string>
+    <string name="backup_restore">Restaurar copia</string>
+    <string name="backup_note">Guarda todo (movimientos, deudas, presupuestos, mensuales y proyección) en un archivo. Elige Google Drive o tu correo para no perderlo si cambias de celular.</string>
+    <string name="backup_saved">Copia guardada</string>
+    <string name="backup_invalid">Ese archivo no es una copia de Mis finanzas</string>
+    <string name="backup_restored">Copia restaurada</string>
+    <string name="backup_reminder">Hace tiempo que no guardas una copia de seguridad.</string>
+    <string name="backup_go">Hacer copia</string>
+    <string name="restore_title">¿Restaurar esta copia?</string>
+    <string name="restore_text">Tus datos actuales (%1$d movimientos, %2$d deudas) se reemplazarán por los de la copia (%3$d movimientos, %4$d deudas, %5$d mensuales). Puedes deshacerlo justo después.</string>
 </resources>

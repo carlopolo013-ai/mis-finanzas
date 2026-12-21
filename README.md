@@ -22,7 +22,10 @@ App Android nativa para llevar tus gastos personales, **en reales (R$)**, con un
 
   El signo es obligatorio. La categoría se deduce del nombre; con **Formulario completo** la eliges a mano. Tocar un movimiento de la lista permite editarlo o borrarlo, y cada alta o baja se puede **deshacer**.
 - **Resumen del mes**: saldo, cuánto **entró** y cuánto **salió**, con navegación entre meses, y la lista de movimientos por día.
-- **Medios de pago** (Efectivo, Nubank, PagBank): agrega la palabra a la línea (`-45 supermercado nubank`) o elígelo en el formulario. La app recuerda el último que usaste.
+- **Medios de pago** (Efectivo, Nubank débito, Nubank crédito, PagBank): agrega la palabra a la línea (`-45 supermercado nubank`) o elígelo en el formulario. La app recuerda el último que usaste.
+- **Débito y crédito**: `-80 supermercado credito` es una compra con *Nubank crédito* y cuenta como gasto ese día. Pagar la factura (`-1.200 fatura`) va a *Pago de tarjeta* y **no** vuelve a contar en «Salió». *Resumen* muestra **Tarjeta de crédito por pagar**. Ojo: la primera factura que pagues incluye compras de antes de usar la app; anótala como gasto normal (`-1.200 compras tarjeta`).
+- **Movimientos mensuales**: en el formulario completo marca **Repetir cada mes** (alquiler, suscripciones, sueldo…) y la app lo anota sola cada mes ese día (🔁). Se gestionan al final de *Movimientos*.
+- **Copia de seguridad**: en *Datos*, **Guardar copia** crea un archivo con todo (guárdalo en Google Drive o en tu correo) y **Restaurar copia** lo vuelve a cargar, por ejemplo en un celular nuevo. La app avisa si pasan más de 30 días sin copia.
 - **Presupuestos por categoría**: en *Resumen* ves el gasto de cada categoría con una barra contra su presupuesto (aviso al 80 % y al pasarte) y el gasto por medio de pago.
 - **Deudas**: acreedor, saldo, cuota y día de vencimiento; deuda total, cuotas por mes y días que faltan. **Pagué la cuota** descuenta el saldo y anota el gasto.
 - **Proyección a 12 meses**: ingresos, seguro de desempleo (hasta qué mes), gasto estimado y ahorro inicial → cuánto te falta o sobra cada mes y acumulado. Puede usar tu gasto real promedio.
@@ -50,7 +53,7 @@ Con JDK 17 y el SDK de Android: `./gradlew assembleRelease`. El APK queda en `ap
 
 ### Dónde se guardan los datos
 
-En un archivo (`movimientos.json`) en el almacenamiento privado de la app. La app y el widget leen y escriben ahí mismo, por eso siempre muestran lo mismo. Si desinstalas la app, **se borran los datos**: exporta el CSV de vez en cuando como copia.
+En un archivo (`movimientos.json`) en el almacenamiento privado de la app. La app y el widget leen y escriben ahí mismo, por eso siempre muestran lo mismo. Si desinstalas la app, **se borran los datos**: guarda una copia de seguridad desde *Datos*.
 
 ---
 
@@ -72,7 +75,10 @@ App Android nativo para controlar seus gastos pessoais, **em reais (R$)**, com u
 
   O sinal é obrigatório. A categoria é deduzida do nome; no **Formulário completo** você escolhe à mão. Tocar num movimento da lista permite editá-lo ou apagá-lo, e cada inclusão ou exclusão pode ser **desfeita**.
 - **Resumo do mês**: saldo, quanto **entrou** e quanto **saiu**, com navegação entre meses, e a lista de movimentos por dia.
-- **Meios de pagamento** (Efectivo, Nubank, PagBank): acrescente a palavra na linha (`-45 supermercado nubank`, `dinheiro` também vale) ou escolha no formulário. O app lembra o último usado.
+- **Meios de pagamento** (Efectivo, Nubank débito, Nubank crédito, PagBank): acrescente a palavra na linha (`-45 supermercado nubank`, `dinheiro` também vale) ou escolha no formulário. O app lembra o último usado.
+- **Débito e crédito**: `-80 supermercado credito` é uma compra no *Nubank crédito* e conta como gasto nesse dia. Pagar a fatura (`-1.200 fatura`) vai para *Pago de tarjeta* e **não** conta de novo em «Salió». O *Resumen* mostra **Tarjeta de crédito por pagar** (cartão a pagar). Atenção: a primeira fatura que você pagar inclui compras de antes de usar o app; anote-a como gasto normal (`-1.200 compras cartão`).
+- **Movimentos mensais**: no formulário completo marque **Repetir cada mes** (aluguel, assinaturas, salário…) e o app anota sozinho todo mês nesse dia (🔁). Ficam no final de *Movimientos*.
+- **Cópia de segurança**: em *Datos*, **Guardar copia** cria um arquivo com tudo (salve no Google Drive ou no seu e-mail) e **Restaurar copia** carrega de volta, por exemplo num celular novo. O app avisa se passar mais de 30 dias sem cópia.
 - **Orçamentos por categoria**: no *Resumen* você vê o gasto de cada categoria com uma barra contra o orçamento (aviso aos 80 % e ao estourar) e o gasto por meio de pagamento.
 - **Dívidas**: credor, saldo, parcela e dia de vencimento; dívida total, parcelas por mês e dias que faltam. **Pagué la cuota** desconta o saldo e anota o gasto.
 - **Projeção de 12 meses**: renda, seguro-desemprego (até que mês), gasto estimado e reserva inicial → quanto falta ou sobra por mês e acumulado. Pode usar seu gasto real médio.
@@ -102,4 +108,4 @@ Com JDK 17 e o SDK do Android: `./gradlew assembleRelease`. O APK fica em `app/b
 
 ### Onde os dados ficam salvos
 
-Num arquivo (`movimientos.json`) no armazenamento privado do app. O app e o widget leem e gravam ali mesmo, por isso sempre mostram o mesmo. Se você desinstalar o app, **os dados são apagados**: exporte o CSV de vez em quando como cópia.
+Num arquivo (`movimientos.json`) no armazenamento privado do app. O app e o widget leem e gravam ali mesmo, por isso sempre mostram o mesmo. Se você desinstalar o app, **os dados são apagados**: faça uma cópia de segurança em *Datos*.

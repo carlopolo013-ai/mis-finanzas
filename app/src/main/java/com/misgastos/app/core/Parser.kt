@@ -29,6 +29,7 @@ sealed interface ParseResult {
  *     +100 sueldo              entrada de R$ 100
  *     18/12 -1.234,50 alquiler con fecha (sin fecha = hoy)
  *     -45 supermercado nubank  con medio de pago (sin medio = [defaultMedio])
+ *     -80 farmacia credito     con Nubank crédito
  *
  * El signo es obligatorio: "-" salida, "+" entrada. La categoría se deduce del nombre.
  */
@@ -38,16 +39,18 @@ object Parser {
     private val DATE = Regex("^(\\d{1,2})[/.-](\\d{1,2})(?:[/.-](\\d{2,4}))?$")
     private val DIACRITICS = Regex("\\p{InCombiningDiacriticalMarks}+")
     private const val MAX_NOTE = 120
-    private val MEDIO = Regex("^(nubank|nu|pagbank|pagseguro|pag|efectivo|efetivo|dinheiro|cash|especie)$")
+    private val MEDIO = Regex("^(nubank|nu|debito|credito|cred|credit|pagbank|pagseguro|pag|efectivo|efetivo|dinheiro|cash|especie)$")
+    private val CREDIT = Regex("^(credito|cred|credit)$")
 
     private fun rules(vararg pairs: Pair<Category, String>): List<Pair<Category, Regex>> =
         pairs.map { (cat, words) -> cat to Regex("(^|[^a-z0-9])($words)([^a-z0-9]|$)") }
 
     // El orden importa: gana la primera categoría que coincide.
     private val OUT_RULES = rules(
+        Category.PAGO_TARJETA to "fatura|factura|cartao|tarjeta",
         Category.COMPRAS to "mercado livre|mercadolivre|shopee|amazon|aliexpress|shein|magalu|online|temu",
         Category.SUSCRIPCIONES to "netflix|spotify|youtube|disney|prime video|hbo|icloud|google one|claude|assinatura|suscripcion",
-        Category.DEUDAS to "cuota|parcela|deuda|divida|emprestimo|prestamo|fatura|cartao",
+        Category.DEUDAS to "cuota|parcela|deuda|divida|emprestimo|prestamo",
         Category.ALQUILER to "alquiler|aluguel|renta",
         Category.SERVICIOS to "luz|agua|internet|gas|telefone|telefono|energia|electricidad|celular",
         Category.SALUD to "farmacia|remedio|medico|salud|saude|dentista|consulta|drogaria",
@@ -88,12 +91,15 @@ object Parser {
         val cents = Money.parse(raw.substring(1)) ?: return ParseResult.NoAmount
         if (cents <= 0L) return ParseResult.NoAmount
 
+        // Medio de pago: "nubank"/"debito" = Nubank débito, "credito" = Nubank crédito ("nubank credito" también).
         var medio = defaultMedio
-        val mIdx = tokens.indexOfFirst { MEDIO.matches(normalize(it)) }
-        if (mIdx >= 0) {
-            val w = normalize(tokens.removeAt(mIdx))
+        val words = tokens.map { normalize(it) }.filter { MEDIO.matches(it) }
+        if (words.isNotEmpty()) {
+            tokens.removeAll { MEDIO.matches(normalize(it)) }
+            val w = words.first()
             medio = when {
-                w.startsWith("nu") -> Medio.NUBANK
+                words.any { CREDIT.matches(it) } -> Medio.NUBANK_CREDITO
+                w.startsWith("nu") || w == "debito" -> Medio.NUBANK
                 w.startsWith("pag") -> Medio.PAGBANK
                 else -> Medio.EFECTIVO
             }

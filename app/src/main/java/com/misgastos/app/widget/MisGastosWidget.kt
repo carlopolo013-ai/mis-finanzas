@@ -26,6 +26,7 @@ class MisGastosWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         Repo.init(context)
+        Repo.applyDue(context)
         appWidgetIds.forEach { manager.updateAppWidget(it, build(context, manager, it)) }
     }
 

@@ -193,7 +193,7 @@ fun MovementRow(m: Movement, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(m.title, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    "${m.category.label} · ${m.medio.label}",
+                    (if (m.isFromRecurring) "🔁 " else "") + "${m.category.label} · ${m.medio.label}",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 13.sp,
                     maxLines = 1,

@@ -198,6 +198,65 @@ class ParserTest {
         val m = Movement("1", MovType.OUT, 4550, Category.SUPERMERCADO, LocalDate.of(2026, 12, 18), "pan; leche", 1, Medio.NUBANK)
         val lines = Csv.build(listOf(m)).removePrefix("\uFEFF").lines()
         assertEquals("fecha;tipo;monto;categoria;medio;nota", lines[0])
-        assertEquals("2026-12-18;Salió;45,50;Supermercado;Nubank;\"pan; leche\"", lines[1])
+        assertEquals("2026-12-18;Salió;45,50;Supermercado;Nubank débito;\"pan; leche\"", lines[1])
+    }
+
+    // ---- débito / crédito ----
+
+    @Test fun debitoYCredito() {
+        assertEquals(Medio.NUBANK, ok("-50 farmacia debito").medio)
+        assertEquals(Medio.NUBANK, ok("-50 farmacia nubank").medio)
+        assertEquals(Medio.NUBANK_CREDITO, ok("-80 supermercado credito").medio)
+        val both = ok("-80 supermercado nubank credito")
+        assertEquals(Medio.NUBANK_CREDITO, both.medio)
+        assertEquals("supermercado", both.note)
+    }
+
+    @Test fun pagoDeFacturaNoEsGasto() {
+        val e = ok("-1.200 fatura")
+        assertEquals(Category.PAGO_TARJETA, e.category)
+        val list = listOf(
+            Movement("a", MovType.OUT, 8_000, Category.SUPERMERCADO, today, "", 0, Medio.NUBANK_CREDITO),
+            Movement("b", MovType.OUT, 120_000, Category.PAGO_TARJETA, today, "fatura", 0, Medio.NUBANK),
+            Movement("c", MovType.IN, 300_000, Category.TRABAJO, today, "", 0),
+        )
+        assertEquals(8_000L, Totals.expense(list))
+        assertEquals(292_000L, Totals.balance(list))
+    }
+
+    @Test fun tarjetaPorPagar() {
+        fun credit(c: Long) = Movement("x$c", MovType.OUT, c, Category.SUPERMERCADO, today, "", 0, Medio.NUBANK_CREDITO)
+        fun pay(c: Long) = Movement("p$c", MovType.OUT, c, Category.PAGO_TARJETA, today, "", 0, Medio.NUBANK)
+        assertEquals(15_000L, Card.pending(listOf(credit(10_000), credit(5_000))))
+        assertEquals(5_000L, Card.pending(listOf(credit(10_000), credit(5_000), pay(10_000))))
+        assertEquals(0L, Card.pending(listOf(pay(50_000))))
+        assertTrue(Card.usesCredit(listOf(credit(1))))
+        assertTrue(!Card.usesCredit(listOf(Movement("d", MovType.OUT, 1, Category.OTROS, today, "", 0, Medio.NUBANK))))
+    }
+
+    // ---- movimientos mensuales ----
+
+    private fun rec(day: Int, start: YearMonth, last: YearMonth?) =
+        Recurring("r1", MovType.OUT, 150_000, Category.ALQUILER, "alquiler", Medio.NUBANK, day, start, last)
+
+    @Test fun mensualesPendientes() {
+        val r = rec(5, YearMonth.of(2026, 12), YearMonth.of(2026, 12))
+        assertEquals(listOf(YearMonth.of(2027, 1), YearMonth.of(2027, 2)), Recurrence.dueMonths(r, LocalDate.of(2027, 3, 4)))
+        assertEquals(3, Recurrence.dueMonths(r, LocalDate.of(2027, 3, 5)).size)
+        assertEquals(emptyList<YearMonth>(), Recurrence.dueMonths(r, LocalDate.of(2027, 1, 4)))
+        // sin ningún mes anotado empieza en startMonth
+        assertEquals(listOf(YearMonth.of(2026, 12)), Recurrence.dueMonths(rec(5, YearMonth.of(2026, 12), null), today))
+        // tope de meses de una vez
+        assertEquals(12, Recurrence.dueMonths(rec(1, YearMonth.of(2020, 1), null), today).size)
+    }
+
+    @Test fun mensualEnMesCorto() {
+        val r = rec(31, YearMonth.of(2027, 1), YearMonth.of(2027, 1))
+        assertEquals(LocalDate.of(2027, 2, 28), r.dueDate(YearMonth.of(2027, 2)))
+        val m = r.toMovement(YearMonth.of(2027, 2), 7)
+        assertEquals("rec-r1-2027-02", m.id)
+        assertTrue(m.isFromRecurring)
+        assertEquals(LocalDate.of(2027, 2, 28), m.date)
+        assertEquals(Medio.NUBANK, m.medio)
     }
 }

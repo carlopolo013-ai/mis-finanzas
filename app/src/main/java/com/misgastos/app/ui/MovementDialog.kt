@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +50,7 @@ import java.util.UUID
 fun MovementDialog(
     initial: Movement?,
     onDismiss: () -> Unit,
-    onSave: (Movement) -> Unit,
+    onSave: (movement: Movement, repeatMonthly: Boolean) -> Unit,
     onDelete: (Movement) -> Unit,
 ) {
     val context = LocalContext.current
@@ -62,6 +63,7 @@ fun MovementDialog(
     var menuOpen by remember { mutableStateOf(false) }
     var medio by remember { mutableStateOf(initial?.medio ?: Repo.config.value.medio) }
     var medioMenuOpen by remember { mutableStateOf(false) }
+    var repeat by remember { mutableStateOf(false) }
 
     val invalidAmount = stringResource(R.string.err_amount)
 
@@ -89,6 +91,7 @@ fun MovementDialog(
                 ts = initial?.ts ?: System.currentTimeMillis(),
                 medio = medio,
             ),
+            repeat,
         )
     }
 
@@ -177,6 +180,21 @@ fun MovementDialog(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("${stringResource(R.string.date_label)}: ${Fechas.corta(date)}")
+                }
+
+                if (initial == null) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.repeat_monthly, date.dayOfMonth),
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(checked = repeat, onCheckedChange = { repeat = it })
+                    }
+                } else if (initial.isFromRecurring) {
+                    Text(
+                        stringResource(R.string.from_recurring),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

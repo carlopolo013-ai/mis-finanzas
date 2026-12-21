@@ -9,6 +9,8 @@ import com.misgastos.app.core.Medio
 import com.misgastos.app.core.MovType
 import com.misgastos.app.core.Movement
 import com.misgastos.app.core.ProjParams
+import com.misgastos.app.core.Recurrence
+import com.misgastos.app.core.Recurring
 import com.misgastos.app.widget.MisGastosWidget
 import java.io.File
 import java.nio.file.Files
@@ -35,11 +37,21 @@ object Repo {
     private val movState = MutableStateFlow<List<Movement>>(emptyList())
     private val debtState = MutableStateFlow<List<Debt>>(emptyList())
     private val configState = MutableStateFlow(Config())
+    private val recState = MutableStateFlow<List<Recurring>>(emptyList())
     private val io = Executors.newSingleThreadExecutor()
 
     val movements: StateFlow<List<Movement>> = movState.asStateFlow()
     val debts: StateFlow<List<Debt>> = debtState.asStateFlow()
     val config: StateFlow<Config> = configState.asStateFlow()
+    val recurring: StateFlow<List<Recurring>> = recState.asStateFlow()
+
+    /** Todos los datos juntos: es lo que se guarda en la copia de seguridad. */
+    data class Snapshot(
+        val movs: List<Movement>,
+        val debts: List<Debt>,
+        val config: Config,
+        val recurring: List<Recurring>,
+    )
 
     /** Carga los datos del disco la primera vez que se llama; después no hace nada. */
     fun init(context: Context) {
@@ -49,6 +61,7 @@ object Repo {
             read(f)
             file = f
         }
+        applyDue(context)
     }
 
     // ---- movimientos ----
@@ -79,6 +92,70 @@ object Repo {
         persist(context)
     }
 
+    // ---- movimientos mensuales ----
+
+    fun upsertRecurring(context: Context, r: Recurring) {
+        init(context)
+        recState.update { it.upsertBy(r) { x -> x.id } }
+        persist(context)
+        applyDue(context)
+    }
+
+    fun removeRecurring(context: Context, id: String) {
+        init(context)
+        recState.update { list -> list.filterNot { it.id == id } }
+        persist(context)
+    }
+
+    /** Anota los movimientos mensuales que ya tocan. Se llama al abrir la app y al actualizar el widget. */
+    fun applyDue(context: Context, today: LocalDate = LocalDate.now()) {
+        synchronized(lock) {
+            if (file == null) return
+            val now = System.currentTimeMillis()
+            val created = mutableListOf<Movement>()
+            val updated = recState.value.map { r ->
+                val months = Recurrence.dueMonths(r, today)
+                if (months.isEmpty()) r
+                else {
+                    months.forEach { created += r.toMovement(it, now) }
+                    r.copy(lastApplied = months.last())
+                }
+            }
+            if (created.isEmpty()) return
+            recState.value = updated
+            movState.update { list ->
+                val ids = list.mapTo(HashSet()) { it.id }
+                list + created.filter { it.id !in ids }
+            }
+        }
+        persist(context)
+    }
+
+    // ---- copia de seguridad ----
+
+    fun snapshot(): Snapshot = Snapshot(movState.value, debtState.value, configState.value, recState.value)
+
+    fun exportJson(): String = toJson(snapshot())
+
+    /** Lee una copia de seguridad; null si el archivo no es una copia válida. */
+    fun parseBackup(text: String): Snapshot? = runCatching {
+        val root = JSONObject(text)
+        if (!root.has("movs")) null else parse(root)
+    }.getOrNull()
+
+    /** Reemplaza todos los datos por los de [snap]. */
+    fun restore(context: Context, snap: Snapshot) {
+        init(context)
+        synchronized(lock) {
+            movState.value = snap.movs
+            debtState.value = snap.debts
+            configState.value = snap.config
+            recState.value = snap.recurring
+        }
+        persist(context)
+        applyDue(context)
+    }
+
     // ---- configuración ----
 
     fun updateConfig(context: Context, change: (Config) -> Config) {
@@ -105,10 +182,11 @@ object Repo {
     private fun read(f: File) {
         if (!f.exists()) return
         try {
-            val root = JSONObject(f.readText())
-            movState.value = root.optJSONArray("movs").mapObjects(::movFromJson)
-            debtState.value = root.optJSONArray("debts").mapObjects(::debtFromJson)
-            configState.value = root.optJSONObject("cfg")?.let { runCatching { configFromJson(it) }.getOrNull() } ?: Config()
+            val snap = parse(JSONObject(f.readText()))
+            movState.value = snap.movs
+            debtState.value = snap.debts
+            configState.value = snap.config
+            recState.value = snap.recurring
         } catch (e: Exception) {
             // Archivo dañado: se guarda una copia antes de que un cambio nuevo lo pise.
             runCatching { f.copyTo(File(f.parentFile, "movimientos.dañado.json"), overwrite = true) }
@@ -124,15 +202,24 @@ object Repo {
         }
     }
 
+    private fun parse(root: JSONObject) = Snapshot(
+        movs = root.optJSONArray("movs").mapObjects(::movFromJson),
+        debts = root.optJSONArray("debts").mapObjects(::debtFromJson),
+        config = root.optJSONObject("cfg")?.let { runCatching { configFromJson(it) }.getOrNull() } ?: Config(),
+        recurring = root.optJSONArray("rec").mapObjects(::recFromJson),
+    )
+
+    private fun toJson(s: Snapshot): String = JSONObject()
+        .put("version", 3)
+        .put("app", "mis-finanzas")
+        .put("movs", JSONArray().apply { s.movs.forEach { put(movToJson(it)) } })
+        .put("debts", JSONArray().apply { s.debts.forEach { put(debtToJson(it)) } })
+        .put("cfg", configToJson(s.config))
+        .put("rec", JSONArray().apply { s.recurring.forEach { put(recToJson(it)) } })
+        .toString()
+
     private fun write(f: File) {
-        val movs = JSONArray().apply { movState.value.forEach { put(movToJson(it)) } }
-        val debts = JSONArray().apply { debtState.value.forEach { put(debtToJson(it)) } }
-        val json = JSONObject()
-            .put("version", 2)
-            .put("movs", movs)
-            .put("debts", debts)
-            .put("cfg", configToJson(configState.value))
-            .toString()
+        val json = toJson(snapshot())
         val tmp = File(f.parentFile, "$FILE_NAME.tmp")
         tmp.writeText(json)
         Files.move(tmp.toPath(), f.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
@@ -179,6 +266,32 @@ object Repo {
         note = o.optString("n"),
     )
 
+    private fun recToJson(r: Recurring) = JSONObject()
+        .put("id", r.id)
+        .put("t", if (r.type == MovType.IN) "in" else "out")
+        .put("c", r.cents)
+        .put("k", r.category.key)
+        .put("n", r.note)
+        .put("m", r.medio.key)
+        .put("day", r.day)
+        .put("start", Fechas.monthInput(r.startMonth))
+        .put("last", r.lastApplied?.let(Fechas::monthInput) ?: "")
+
+    private fun recFromJson(o: JSONObject): Recurring {
+        val type = if (o.getString("t") == "in") MovType.IN else MovType.OUT
+        return Recurring(
+            id = o.getString("id"),
+            type = type,
+            cents = o.getLong("c"),
+            category = Category.fromKey(o.optString("k"), type),
+            note = o.optString("n"),
+            medio = Medio.fromKey(o.optString("m")),
+            day = o.optInt("day", 1).coerceIn(1, 31),
+            startMonth = Fechas.parseMonth(o.getString("start")) ?: error("mes inválido"),
+            lastApplied = Fechas.parseMonth(o.optString("last")),
+        )
+    }
+
     private fun configToJson(c: Config): JSONObject {
         val budgets = JSONObject()
         c.budgets.forEach { (k, v) -> budgets.put(k, v) }
@@ -189,7 +302,7 @@ object Repo {
             .put("until", p.benefitUntil?.let(Fechas::monthInput) ?: "")
             .put("spend", p.spend)
             .put("start", p.start)
-        return JSONObject().put("medio", c.medio.key).put("budgets", budgets).put("proj", proj)
+        return JSONObject().put("medio", c.medio.key).put("budgets", budgets).put("proj", proj).put("lastBackup", c.lastBackup)
     }
 
     private fun configFromJson(o: JSONObject): Config {
@@ -206,6 +319,11 @@ object Repo {
             spend = p.optLong("spend", def.spend),
             start = p.optLong("start", def.start),
         )
-        return Config(medio = Medio.fromKey(o.optString("medio")), budgets = budgets, proj = proj)
+        return Config(
+            medio = Medio.fromKey(o.optString("medio")),
+            budgets = budgets,
+            proj = proj,
+            lastBackup = o.optLong("lastBackup", 0L),
+        )
     }
 }

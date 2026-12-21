@@ -5,8 +5,11 @@ import java.time.YearMonth
 
 enum class MovType { IN, OUT }
 
-/** Categorías. Las claves (key) son estables: se guardan en el archivo de datos. */
-enum class Category(val key: String, val label: String, val type: MovType) {
+/**
+ * Categorías. Las claves (key) son estables: se guardan en el archivo de datos.
+ * [countsAsExpense] = false: no suma en "Salió" (pagar la factura de la tarjeta, cuyas compras ya se contaron).
+ */
+enum class Category(val key: String, val label: String, val type: MovType, val countsAsExpense: Boolean = true) {
     ALQUILER("alquiler", "Alquiler", MovType.OUT),
     SUPERMERCADO("mercado", "Supermercado", MovType.OUT),
     TRANSPORTE("transporte", "Transporte", MovType.OUT),
@@ -16,6 +19,7 @@ enum class Category(val key: String, val label: String, val type: MovType) {
     COMPRAS("compras", "Compras", MovType.OUT),
     SUSCRIPCIONES("suscripciones", "Suscripciones", MovType.OUT),
     DEUDAS("deudas", "Pago de deudas", MovType.OUT),
+    PAGO_TARJETA("pago_tarjeta", "Pago de tarjeta", MovType.OUT, countsAsExpense = false),
     OTROS("otros", "Otros gastos", MovType.OUT),
 
     TRABAJO("trabajo", "Trabajo", MovType.IN),
@@ -33,9 +37,10 @@ enum class Category(val key: String, val label: String, val type: MovType) {
 }
 
 /** Medio de pago. */
-enum class Medio(val key: String, val label: String) {
+enum class Medio(val key: String, val label: String, val isCredit: Boolean = false) {
     EFECTIVO("efectivo", "Efectivo"),
-    NUBANK("nubank", "Nubank"),
+    NUBANK("nubank", "Nubank débito"),
+    NUBANK_CREDITO("nubank_credito", "Nubank crédito", isCredit = true),
     PAGBANK("pagbank", "PagBank");
 
     companion object {
@@ -59,11 +64,17 @@ data class Movement(
 
     /** "− R$ 45" para una salida, "+ R$ 100" para una entrada. */
     val signedAmount: String get() = (if (type == MovType.IN) "+ " else "− ") + Money.format(cents)
+
+    /** Creado automáticamente por un movimiento mensual. */
+    val isFromRecurring: Boolean get() = id.startsWith(Recurring.ID_PREFIX)
 }
+
+/** Salida que cuenta como gasto (no es un pago de factura). */
+val Movement.isExpense: Boolean get() = type == MovType.OUT && category.countsAsExpense
 
 object Totals {
     fun income(list: List<Movement>): Long = list.filter { it.type == MovType.IN }.sumOf { it.cents }
-    fun expense(list: List<Movement>): Long = list.filter { it.type == MovType.OUT }.sumOf { it.cents }
+    fun expense(list: List<Movement>): Long = list.filter { it.isExpense }.sumOf { it.cents }
     fun balance(list: List<Movement>): Long = income(list) - expense(list)
 }
 
@@ -91,4 +102,43 @@ data class Config(
     val medio: Medio = Medio.EFECTIVO,
     val budgets: Map<String, Long> = emptyMap(),
     val proj: ProjParams = ProjParams(),
+    /** Momento de la última copia de seguridad (epoch ms), 0 = nunca. */
+    val lastBackup: Long = 0,
 )
+
+/**
+ * Movimiento que se repite cada mes el día [day] (si el mes es más corto, el último día).
+ * [lastApplied] es el último mes ya anotado.
+ */
+data class Recurring(
+    val id: String,
+    val type: MovType,
+    val cents: Long,
+    val category: Category,
+    val note: String,
+    val medio: Medio,
+    val day: Int,
+    val startMonth: YearMonth,
+    val lastApplied: YearMonth?,
+) {
+    val title: String get() = note.ifBlank { category.label }
+    val signedAmount: String get() = (if (type == MovType.IN) "+ " else "− ") + Money.format(cents)
+
+    fun dueDate(month: YearMonth): LocalDate = month.atDay(minOf(day, month.lengthOfMonth()))
+
+    /** El movimiento de [month]. El id fijo evita anotarlo dos veces. */
+    fun toMovement(month: YearMonth, now: Long): Movement = Movement(
+        id = "$ID_PREFIX$id-$month",
+        type = type,
+        cents = cents,
+        category = category,
+        date = dueDate(month),
+        note = note,
+        ts = now,
+        medio = medio,
+    )
+
+    companion object {
+        const val ID_PREFIX = "rec-"
+    }
+}

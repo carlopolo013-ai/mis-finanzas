@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.misgastos.app.R
+import com.misgastos.app.core.Card
 import com.misgastos.app.core.Category
 import com.misgastos.app.core.Csv
 import com.misgastos.app.core.Debt
@@ -32,6 +33,7 @@ import com.misgastos.app.core.MovType
 import com.misgastos.app.core.Money
 import com.misgastos.app.core.Movement
 import com.misgastos.app.core.Totals
+import com.misgastos.app.core.isExpense
 import com.misgastos.app.data.Repo
 import java.time.LocalDate
 import java.time.YearMonth
@@ -49,21 +51,40 @@ fun ResumenTab(
     onMonth: (YearMonth) -> Unit,
     announce: Announce,
     openEditor: (Movement?) -> Unit,
+    onGoToData: () -> Unit,
 ) {
     val context = LocalContext.current
     val all by Repo.movements.collectAsState()
     val config by Repo.config.collectAsState()
     var editBudgets by remember { mutableStateOf(false) }
+    val cardPending = remember(all) { Card.pending(all) }
+    val usesCredit = remember(all) { Card.usesCredit(all) }
+    val needsBackup = remember(all, config.lastBackup) { backupOverdue(all, config.lastBackup) }
 
     val list = remember(all, month) { all.ofMonth(month) }
     val income = Totals.income(list)
     val expense = Totals.expense(list)
     val balance = income - expense
-    val outs = list.filter { it.type == MovType.OUT }
+    val outs = list.filter { it.isExpense }
     val byCat = outs.groupBy { it.category }.mapValues { (_, l) -> l.sumOf { it.cents } }
     val byMedio = outs.groupBy { it.medio }.mapValues { (_, l) -> l.sumOf { it.cents } }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = ScreenPadding) {
+        if (needsBackup) {
+            item(key = "backup") {
+                Surface(
+                    color = Palette.Panel2,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                ) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.backup_reminder), modifier = Modifier.weight(1f))
+                        TextButton(onClick = onGoToData) { Text(stringResource(R.string.backup_go)) }
+                    }
+                }
+            }
+        }
+
         item(key = "header") { HeaderBlock(month, onMonth, announce, openEditor) }
 
         item(key = "hero") {
@@ -91,6 +112,20 @@ fun ResumenTab(
                         Modifier.weight(1f),
                     )
                 }
+                if (usesCredit) {
+                    Panel(Modifier.padding(top = 12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.card_pending), modifier = Modifier.weight(1f))
+                            Text(
+                                Money.format(cardPending),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (cardPending > 0) Palette.Rose else Color.White,
+                            )
+                        }
+                        SoftText(stringResource(R.string.card_pending_note), Modifier.padding(top = 4.dp))
+                    }
+                }
             }
         }
 
@@ -101,6 +136,7 @@ fun ResumenTab(
                 }
             }
             val cats = Category.forType(MovType.OUT)
+                .filter { it.countsAsExpense }
                 .filter { editBudgets || (byCat[it] ?: 0L) > 0L || (config.budgets[it.key] ?: 0L) > 0L }
                 .sortedByDescending { byCat[it] ?: 0L }
             val max = (cats.maxOfOrNull { maxOf(byCat[it] ?: 0L, config.budgets[it.key] ?: 0L) } ?: 1L).coerceAtLeast(1L)
@@ -188,7 +224,9 @@ fun MovimientosTab(
     announce: Announce,
     openEditor: (Movement?) -> Unit,
 ) {
+    val context = LocalContext.current
     val all by Repo.movements.collectAsState()
+    val recurring by Repo.recurring.collectAsState()
     val monthList = remember(all, month) {
         all.ofMonth(month).sortedWith(compareByDescending<Movement> { it.date }.thenByDescending { it.ts })
     }
@@ -208,6 +246,28 @@ fun MovimientosTab(
                 items(dayMovs, key = { it.id }) { m ->
                     MovementRow(m, onClick = { openEditor(m) })
                 }
+            }
+        }
+
+        item(key = "rec-title") {
+            SectionTitle(stringResource(R.string.recurring_title))
+            SoftText(stringResource(R.string.recurring_note), Modifier.padding(bottom = 8.dp))
+        }
+        items(recurring.sortedBy { it.day }, key = { "rec-" + it.id }) { r ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(r.title, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    SoftText(stringResource(R.string.recurring_meta, r.day, r.category.label, r.medio.label))
+                }
+                Text(
+                    r.signedAmount,
+                    color = if (r.type == MovType.IN) Palette.Mint else Color.White,
+                    maxLines = 1,
+                )
+                TextButton(onClick = {
+                    Repo.removeRecurring(context, r.id)
+                    announce(context.getString(R.string.recurring_removed)) { Repo.upsertRecurring(context, r) }
+                }) { Text(stringResource(R.string.remove)) }
             }
         }
     }
@@ -487,6 +547,28 @@ private fun MonthField(label: String, value: YearMonth?, resetKey: Any, onValue:
 fun DatosTab(announce: Announce) {
     val context = LocalContext.current
     val all by Repo.movements.collectAsState()
+    val config by Repo.config.collectAsState()
+    var pendingRestore by remember { mutableStateOf<Repo.Snapshot?>(null) }
+
+    val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { it.write(Repo.exportJson().toByteArray(Charsets.UTF_8)) }
+                    ?: error("sin salida")
+            }.isSuccess
+            if (ok) Repo.updateConfig(context) { it.copy(lastBackup = System.currentTimeMillis()) }
+            announce(context.getString(if (ok) R.string.backup_saved else R.string.fail), null)
+        }
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val text = runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+            }.getOrNull()
+            val snap = text?.let { Repo.parseBackup(it) }
+            if (snap == null) announce(context.getString(R.string.backup_invalid), null) else pendingRestore = snap
+        }
+    }
 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) {
@@ -508,6 +590,25 @@ fun DatosTab(announce: Announce) {
             SectionTitle(stringResource(R.string.store_title))
             SoftText(stringResource(R.string.store_text))
         }
+        item(key = "backup") {
+            SectionTitle(stringResource(R.string.backup_title))
+            val last = config.lastBackup
+            SoftText(
+                if (last == 0L) stringResource(R.string.backup_never)
+                else stringResource(R.string.backup_last, Fechas.corta(java.time.Instant.ofEpochMilli(last).atZone(java.time.ZoneId.systemDefault()).toLocalDate())),
+                Modifier.padding(bottom = 8.dp),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { backupLauncher.launch("mis-finanzas-copia-${LocalDate.now()}.json") }) {
+                    Text(stringResource(R.string.backup_save))
+                }
+                OutlinedButton(onClick = { restoreLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
+                    Text(stringResource(R.string.backup_restore))
+                }
+            }
+            SoftText(stringResource(R.string.backup_note), Modifier.padding(top = 8.dp))
+        }
+
         item(key = "export") {
             SectionTitle(stringResource(R.string.export_title))
             SoftText(stringResource(R.string.movs_count, all.size), Modifier.padding(bottom = 8.dp))
@@ -529,5 +630,45 @@ fun DatosTab(announce: Announce) {
             }
             SoftText(stringResource(R.string.csv_note), Modifier.padding(top = 8.dp))
         }
+    }
+    pendingRestore?.let { snap ->
+        val current = Repo.snapshot()
+        AlertDialog(
+            onDismissRequest = { pendingRestore = null },
+            title = { Text(stringResource(R.string.restore_title)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.restore_text,
+                        current.movs.size, current.debts.size,
+                        snap.movs.size, snap.debts.size, snap.recurring.size,
+                    ),
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    pendingRestore = null
+                    val previous = Repo.snapshot()
+                    Repo.restore(context, snap)
+                    announce(context.getString(R.string.backup_restored)) { Repo.restore(context, previous) }
+                }) { Text(stringResource(R.string.backup_restore)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRestore = null }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+}
+
+/** Hay que recordar la copia: nunca se hizo y hay datos de hace más de 7 días, o la última tiene más de 30 días. */
+private fun backupOverdue(movs: List<Movement>, lastBackup: Long): Boolean {
+    if (movs.isEmpty()) return false
+    val day = 24L * 60 * 60 * 1000
+    val now = System.currentTimeMillis()
+    return if (lastBackup == 0L) {
+        val oldest = movs.minOf { it.ts }
+        oldest in 1 until now - 7 * day
+    } else {
+        now - lastBackup > 30 * day
     }
 }

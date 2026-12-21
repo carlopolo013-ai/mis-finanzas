@@ -29,8 +29,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.misgastos.app.R
 import com.misgastos.app.core.Movement
+import com.misgastos.app.core.Recurring
 import com.misgastos.app.data.Repo
 import java.time.YearMonth
+import java.util.UUID
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -42,6 +44,11 @@ class MainActivity : ComponentActivity() {
                 MainScreen()
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Repo.applyDue(this)
     }
 }
 
@@ -102,7 +109,7 @@ fun MainScreen() {
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (tab) {
-                Tab.RESUMEN -> ResumenTab(month, { month = it }, announce, openEditor)
+                Tab.RESUMEN -> ResumenTab(month, { month = it }, announce, openEditor, onGoToData = { tabIndex = Tab.DATOS.ordinal })
                 Tab.MOVIMIENTOS -> MovimientosTab(month, { month = it }, announce, openEditor)
                 Tab.DEUDAS -> DeudasTab(announce)
                 Tab.PROYECCION -> ProyeccionTab()
@@ -115,10 +122,23 @@ fun MainScreen() {
         MovementDialog(
             initial = req.movement,
             onDismiss = { editor = null },
-            onSave = { m ->
+            onSave = { m, repeat ->
                 val old = req.movement
                 editor = null
                 Repo.upsert(context, m)
+                val rec = if (repeat && old == null) {
+                    Recurring(
+                        id = UUID.randomUUID().toString(),
+                        type = m.type,
+                        cents = m.cents,
+                        category = m.category,
+                        note = m.note,
+                        medio = m.medio,
+                        day = m.date.dayOfMonth,
+                        startMonth = YearMonth.from(m.date),
+                        lastApplied = YearMonth.from(m.date),
+                    ).also { Repo.upsertRecurring(context, it) }
+                } else null
                 if (Repo.config.value.medio != m.medio) {
                     Repo.updateConfig(context) { it.copy(medio = m.medio) }
                 }
@@ -126,6 +146,11 @@ fun MainScreen() {
                 if (old == null) {
                     announce(context.getString(R.string.added, m.signedAmount, m.category.label)) {
                         Repo.remove(context, m.id)
+                        if (rec != null) {
+                            Repo.removeRecurring(context, rec.id)
+                            Repo.movements.value.filter { it.id.startsWith(Recurring.ID_PREFIX + rec.id) }
+                                .forEach { Repo.remove(context, it.id) }
+                        }
                     }
                 } else {
                     announce(context.getString(R.string.saved)) { Repo.upsert(context, old) }
